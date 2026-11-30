@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>椅子上有猫 · 番茄打卡钟</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Caveat:wght@500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --wall:#e4e7cf;
+  --wall-break:#dfe8d2;
+  --floor:#3d9b50;
+  --floor-deep:#2e7d3e;
+  --olive:#7d9c3f;
+  --olive-deep:#5f7c2c;
+  --ink:#2f2a24;
+  --ink-soft:#6b6355;
+  --paper:#fbf6ea;
+  --paper-deep:#f1e8d6;
+  --tomato:#d94f30;
+  --tomato-deep:#b03a22;
+  --red:#c8322b;
+  --amber:#e8a13c;
+  --blue:#3f63c4;
+  --blue-soft:#7d95dd;
+  --leaf:#4f8f45;
+  --danger:#c0392b;
+  --hand:"Caveat","ZCOOL KuaiLe",cursive;
+  --zh:"ZCOOL KuaiLe","Caveat",cursive;
+  --num:"Baloo 2","ZCOOL KuaiLe",system-ui,sans-serif;
+  --sketch-r:255px 18px 225px 18px/18px 225px 18px 255px;
+  --sketch-r2:18px 225px 18px 255px/255px 18px 225px 18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--zh);color:var(--ink);background:var(--wall);
+  overflow:hidden;
+}
+.app{display:flex;height:100dvh;width:100%}
+/* ================= stage / scene ================= */
+.stage{position:relative;flex:1;min-width:0;overflow:hidden;background:var(--wall)}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wall{fill:var(--wall);transition:fill 1.2s}
+body[data-mode="short"] #wall,body[data-mode="long"] #wall{fill:var(--wall-break)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.22 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* scene life */
+#catBody{transform-origin:500px 1160px;animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
+#catTail{transform-origin:600px 1180px;animation:tail 5.5s ease-in-out infinite}
+@keyframes tail{0%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
+body:not([data-mode="focus"]) #catTail{animation-duration:2.2s}
+#eyesOpen{opacity:0;transition:opacity .6s}
+body:not([data-mode="focus"]) #eyesOpen{opacity:1}
+body:not([data-mode="focus"]) #eyesClosed{opacity:0}
+#eyesClosed{transition:opacity .6s}
+#catFace .ln{stroke:var(--cat-line,#2f2a24)}
+#catFace .fl{fill:var(--cat-line,#2f2a24)}
+.plant-leaf{transform-origin:255px 1000px;animation:sway 6s ease-in-out infinite}
+.plant-leaf.l2{animation-delay:-2s;animation-duration:7s}
+.plant-leaf.l3{animation-delay:-4s;animation-duration:5.4s}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.6deg)}}
+#bulbGlow{animation:flicker 3.8s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.85}42%{opacity:.62}58%{opacity:.95}74%{opacity:.7}}
+body:not([data-mode="focus"]) #bulbGlow{opacity:.18;animation:none}
+body:not([data-mode="focus"]) #bulbCore{fill:#cfc4a6}
+#bulbCore{transition:fill .8s}
+.mote{animation:mote 9s linear infinite;opacity:0}
+.mote.m2{animation-delay:-3s;animation-duration:11s}
+.mote.m3{animation-delay:-6s;animation-duration:8s}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}12%{opacity:.55}80%{opacity:.3}100%{transform:translate(-46px,-190px);opacity:0}}
+#zzz{opacity:0;transition:opacity .8s}
+body[data-running="1"][data-mode="focus"] #zzz{opacity:1}
+#zzz text{animation:zfloat 3.4s ease-in-out infinite}
+#zzz text:nth-child(2){animation-delay:-1.1s}
+#zzz text:nth-child(3){animation-delay:-2.2s}
+@keyframes zfloat{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-9px);opacity:.95}}
+/* ================= top bar ================= */
+.top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:9px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.chip{
+  font-family:var(--zh);font-size:14px;color:var(--ink);cursor:pointer;
+  background:var(--paper);border:2px solid var(--ink);border-radius:var(--sketch-r);
+  padding:7px 14px;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:2px 3px 0 rgba(47,42,36,.28);transition:transform .15s,box-shadow .15s;
+  user-select:none;
+}
+.chip:hover{transform:translate(-1px,-2px);box-shadow:3px 5px 0 rgba(47,42,36,.3)}
+.chip:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(47,42,36,.3)}
+.chip.hand{font-family:var(--hand);font-size:19px;font-weight:700;letter-spacing:.5px}
+.chip .b{font-family:var(--num);font-weight:800}
+.chip.muted{background:var(--paper-deep);color:var(--ink-soft)}
+.top .spacer{flex:1}
+#journalBtn{display:none}
+/* ================= digits ================= */
+.digits-wrap{position:absolute;left:0;right:0;top:max(13%,104px);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.digits{
+  pointer-events:auto;cursor:pointer;user-select:none;
+  color:var(--digit-ink,var(--ink));
+  transition:opacity .3s;
+}
+.digits svg{height:clamp(64px,17vw,124px);display:block;overflow:visible}
+.digits path{fill:none;stroke:currentColor;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.cycle-dots{display:flex;gap:8px;margin-top:8px}
+.cycle-dots i{width:12px;height:12px;border:2.5px solid var(--digit-ink,var(--ink));border-radius:52% 48% 55% 45%/48% 52% 45% 55%;opacity:.5;transition:.25s}
+.cycle-dots i.on{background:var(--tomato);border-color:var(--tomato-deep);opacity:1;transform:scale(1.15) rotate(-8deg)}
+body[data-paused="1"] .digits{animation:pauseblink 1.6s ease-in-out infinite}
+@keyframes pauseblink{0%,100%{opacity:1}50%{opacity:.35}}
+.hand-label{font-family:var(--hand);font-size:22px;font-weight:700;color:var(--ink-soft);letter-spacing:1px}
+.hand-label.small{font-size:16px;opacity:.85;background:rgba(228,231,207,.82);padding:1px 10px;border-radius:9px}
+.task-hand{font-family:var(--zh);font-size:16px;color:var(--tomato-deep);max-width:80vw;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-hand:empty{display:none}
+/* idle task input */
+.task-line{pointer-events:auto;margin-top:8px;width:min(320px,72vw);border:none;background:transparent;
+  border-bottom:2px dashed rgba(47,42,36,.4);outline:none;text-align:center;
+  font-family:var(--zh);font-size:16px;color:var(--ink);padding:4px 6px}
+.task-line::placeholder{color:rgba(47,42,36,.42)}
+.task-line:focus{border-bottom-color:var(--tomato)}
+body[data-running="1"] .task-line,body[data-paused="1"] .task-line{display:none}
+/* ================= bottom controls ================= */
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:15;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
+.mode-row{display:flex;gap:8px}
+.mode-chip{font-family:var(--zh);font-size:13.5px;padding:6px 14px;cursor:pointer;
+  background:rgba(251,246,234,.85);border:2px solid var(--ink);border-radius:var(--sketch-r2);
+  color:var(--ink-soft);transition:.18s;box-shadow:2px 2px 0 rgba(47,42,36,.22)}
+.mode-chip.active{background:var(--ink);color:var(--paper);transform:translateY(-1px)}
+.mode-chip:hover{transform:translateY(-2px)}
+.idle-row{display:flex;align-items:center;gap:14px}
+.stepper{display:flex;align-items:center;gap:8px;background:rgba(251,246,234,.9);
+  border:2px solid var(--ink);border-radius:var(--sketch-r);padding:6px 10px;box-shadow:2px 3px 0 rgba(47,42,36,.25)}
+.stepper button{width:30px;height:30px;border:2px solid var(--ink);background:var(--paper);border-radius:50% 45% 50% 48%;
+  font-family:var(--num);font-size:17px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1;transition:.12s}
+.stepper button:hover{background:var(--amber)}
+.stepper button:active{transform:scale(.9)}
+.stepper .val{font-family:var(--num);font-weight:800;font-size:17px;min-width:64px;text-align:center}
+.btn-start{
+  font-family:var(--zh);font-size:19px;letter-spacing:3px;color:var(--paper);cursor:pointer;
+  background:var(--tomato);border:2.5px solid var(--ink);border-radius:var(--sketch-r);
+  padding:13px 34px;box-shadow:3px 4px 0 rgba(47,42,36,.4);transition:.15s;
+}
+.btn-start:hover{transform:translate(-1px,-3px);box-shadow:4px 7px 0 rgba(47,42,36,.4);background:var(--tomato-deep)}
+.btn-start:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(47,42,36,.4)}
+body[data-mode="short"] .btn-start{background:var(--leaf)}
+body[data-mode="long"] .btn-start{background:var(--blue)}
+.run-row{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.hold-zone{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  padding:10px 30px;user-select:none;touch-action:none;width:min(340px,86vw)}
+.hold-zone .hand{font-family:var(--hand);font-size:26px;font-weight:700;color:var(--ink)}
+.hold-zone .sub{font-family:var(--hand);font-size:15px;color:var(--ink-soft)}
+.hold-bar{width:100%;height:7px;border:2px solid var(--ink);border-radius:8px;background:rgba(251,246,234,.7);overflow:hidden;margin-top:4px}
+.hold-bar i{display:block;height:100%;width:0%;background:repeating-linear-gradient(-45deg,var(--tomato) 0 6px,var(--amber) 6px 12px)}
+.hold-zone.arming .hand{color:var(--tomato-deep)}
+.pause-chip{position:absolute;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:16}
+body[data-running="0"][data-paused="0"] .run-row,body[data-running="0"][data-paused="0"] .pause-chip{display:none}
+body[data-running="1"] .idle-only,body[data-paused="1"] .idle-only{display:none}
+/* ================= stamp & confetti ================= */
+#fx{position:fixed;inset:0;z-index:80;pointer-events:none}
+.stamp{
+  position:absolute;left:50%;top:38%;z-index:30;pointer-events:none;
+  transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0;
+  font-family:var(--zh);font-size:34px;color:var(--red);letter-spacing:4px;
+  border:4px double var(--red);border-radius:12px;padding:10px 22px;
+  background:rgba(251,246,234,.72);
+}
+.stamp.show{animation:stampin 1.9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampin{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(3)}
+  18%{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+  70%{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(1.05)}
+}
+/* ================= ambient panel ================= */
+.panel-card{
+  background:var(--paper);border:2.5px solid var(--ink);border-radius:14px 4px 16px 5px;
+  box-shadow:4px 5px 0 rgba(47,42,36,.3);
+}
+.ambient{position:absolute;top:calc(58px + env(safe-area-inset-top));right:12px;z-index:25;width:min(270px,86vw);
+  padding:14px 16px;display:none}
+.ambient.open{display:block;animation:drop .25s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.ambient h3{font-family:var(--hand);font-size:22px;font-weight:700;margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
+.ambient h3 small{font-family:var(--zh);font-size:12px;color:var(--ink-soft)}
+.amb-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1.5px dashed rgba(47,42,36,.2)}
+.amb-row:last-of-type{border-bottom:none}
+.amb-row .ico{font-size:17px;width:24px;text-align:center}
+.amb-row .nm{flex:1;font-size:14.5px}
+.amb-row .nm small{display:block;font-family:var(--hand);font-size:13px;color:var(--ink-soft);line-height:1}
+.sw{position:relative;width:42px;height:23px;flex:none;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .tr{position:absolute;inset:0;border:2px solid var(--ink);border-radius:999px;background:var(--paper-deep);transition:.2s}
+.sw .tr::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50% 46% 50% 48%;
+  background:var(--ink);transition:.2s cubic-bezier(.2,1.3,.4,1)}
+.sw input:checked + .tr{background:var(--amber)}
+.sw input:checked + .tr::after{transform:translateX(19px);background:var(--tomato-deep)}
+.vol-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.vol-row span{font-size:13px;color:var(--ink-soft)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:6px;outline:none;cursor:pointer;
+  border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--olive) var(--fill,50%),var(--paper-deep) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50% 44% 50% 46%;
+  background:var(--tomato);border:2px solid var(--ink);box-shadow:1.5px 2px 0 rgba(47,42,36,.35)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tomato);border:2px solid var(--ink)}
+/* ================= journal ================= */
+.journal{
+  width:378px;flex:none;height:100dvh;overflow-y:auto;background:var(--paper);
+  border-left:2.5px solid var(--ink);padding:20px 20px 30px;position:relative;z-index:35;
+}
+.journal::-webkit-scrollbar{width:10px}
+.journal::-webkit-scrollbar-track{background:var(--paper-deep)}
+.journal::-webkit-scrollbar-thumb{background:var(--olive);border:2px solid var(--paper-deep);border-radius:8px}
+.journal::-webkit-scrollbar-thumb:hover{background:var(--olive-deep)}
+.j-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.j-head h2{font-family:var(--zh);font-size:23px;letter-spacing:2px}
+.j-head .hand{font-family:var(--hand);font-size:17px;color:var(--ink-soft)}
+.j-close{display:none;margin-left:auto}
+.j-sub{font-family:var(--hand);font-size:16px;color:var(--ink-soft);margin-bottom:14px}
+.j-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.j-stat{border:2px solid var(--ink);border-radius:var(--sketch-r2);background:#fffdf6;padding:10px 6px;text-align:center;
+  box-shadow:2px 3px 0 rgba(47,42,36,.2)}
+.j-stat .n{font-family:var(--num);font-weight:800;font-size:26px;line-height:1.1}
+.j-stat .l{font-size:11.5px;color:var(--ink-soft);letter-spacing:1px}
+.j-stat.a .n{color:var(--tomato)} .j-stat.b .n{color:var(--amber)} .j-stat.c .n{color:var(--leaf)}
+.j-stat.pop .n{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{40%{transform:scale(1.35)}}
+.j-sec{font-family:var(--zh);font-size:16.5px;letter-spacing:1.5px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.j-sec .tag{margin-left:auto;font-family:var(--hand);font-size:15px;color:var(--ink-soft);letter-spacing:0}
+.chart{display:flex;align-items:flex-end;gap:7px;height:118px;border-bottom:2.5px solid var(--ink);padding:0 2px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.bar-val{font-family:var(--num);font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+.bar{width:100%;max-width:30px;border:2px solid var(--ink);border-radius:6px 3px 4px 3px;min-height:5px;
+  transition:height .7s cubic-bezier(.2,.9,.3,1)}
+.bar-col .day{font-size:11px;color:var(--ink-soft);padding-top:4px}
+.bar-col.today .day{color:var(--tomato-deep);font-weight:700}
+.log-tools{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.lt-chip{font-family:var(--zh);font-size:12px;padding:4px 11px;cursor:pointer;color:var(--ink-soft);
+  background:#fffdf6;border:1.5px solid var(--ink);border-radius:9px 3px 10px 4px;transition:.15s}
+.lt-chip:hover{transform:translateY(-1px)}
+.lt-chip.active{background:var(--olive);color:#fffdf6}
+.lt-chip.sort{margin-left:auto}
+.log-list{display:flex;flex-direction:column;gap:7px;max-height:250px;overflow-y:auto;padding-right:5px}
+.log-list::-webkit-scrollbar{width:8px}
+.log-list::-webkit-scrollbar-track{background:var(--paper-deep);border-radius:8px}
+.log-list::-webkit-scrollbar-thumb{background:var(--tomato);border-radius:8px;border:2px solid var(--paper-deep)}
+.log-item{display:flex;align-items:center;gap:9px;border:2px solid var(--ink);border-radius:10px 4px 12px 5px;
+  background:#fffdf6;padding:8px 10px;animation:slidein .3s ease both}
+@keyframes slidein{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.log-item .ico{font-size:16px}
+.log-item .info{flex:1;min-width:0}
+.log-item .task{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-item .meta{font-family:var(--hand);font-size:13.5px;color:var(--ink-soft)}
+.log-item .mins{font-family:var(--num);font-size:12px;font-weight:800;color:var(--tomato-deep);white-space:nowrap}
+.log-item.abandon{opacity:.62;background:var(--paper-deep)}
+.log-item.abandon .mins{color:var(--ink-soft)}
+.log-item .del{width:24px;height:24px;flex:none;border:1.5px solid transparent;background:none;border-radius:7px;
+  color:var(--ink-soft);cursor:pointer;font-size:13px;transition:.15s}
+.log-item .del:hover{border-color:var(--danger);color:var(--danger);background:#f7e3de}
+.log-empty{text-align:center;padding:20px 8px;color:var(--ink-soft);font-size:14px}
+.log-empty .big{font-size:28px;display:block;margin-bottom:6px}
+.set-block{border:2px dashed rgba(47,42,36,.35);border-radius:12px 5px 14px 6px;padding:14px;margin-top:6px}
+.set-row{margin-bottom:13px}
+.set-row label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-soft);margin-bottom:7px}
+.set-row label output{font-family:var(--num);font-weight:800;color:var(--tomato-deep)}
+.set-row.green input[type=range]{background:linear-gradient(90deg,var(--leaf) var(--fill,50%),var(--paper-deep) var(--fill,50%))}
+.set-row.blue input[type=range]{background:linear-gradient(90deg,var(--blue) var(--fill,50%),var(--paper-deep) var(--fill,50%))}
+.set-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;color:var(--ink-soft)}
+.set-inline .stepper{padding:3px 7px;box-shadow:none}
+.set-inline .stepper .val{min-width:52px;font-size:14px}
+.set-inline .stepper button{width:25px;height:25px;font-size:14px}
+.j-reset{width:100%;margin-top:12px;font-family:var(--zh);font-size:14px;letter-spacing:2px;padding:9px;cursor:pointer;
+  background:var(--paper-deep);border:2px solid var(--ink);border-radius:var(--sketch-r2);color:var(--ink);transition:.15s;
+  box-shadow:2px 3px 0 rgba(47,42,36,.22)}
+.j-reset:hover{background:var(--amber);transform:translateY(-1px)}
+.j-foot{margin-top:16px;text-align:center;font-family:var(--hand);font-size:15px;color:var(--ink-soft)}
+/* ================= toasts ================= */
+#toasts{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;
+  display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,400px);pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:9px;width:100%;padding:9px 14px;
+  background:var(--ink);color:var(--paper);border-radius:12px 5px 13px 6px;border:2px solid #171310;
+  font-size:13.5px;box-shadow:3px 4px 0 rgba(23,19,16,.35);animation:toastin .3s cubic-bezier(.2,1.2,.4,1) both}
+.toast.out{animation:toastout .28s ease both}
+@keyframes toastin{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastout{to{opacity:0;transform:translateY(10px) scale(.96)}}
+.toast .undo{margin-left:auto;flex:none;background:var(--amber);color:var(--ink);border:2px solid #171310;border-radius:8px 3px 9px 4px;
+  padding:4px 11px;font-family:var(--zh);font-size:12.5px;cursor:pointer}
+.toast .undo:hover{filter:brightness(1.08)}
+/* ================= reward modal ================= */
+.scrim-dark{position:fixed;inset:0;z-index:45;background:rgba(23,19,16,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim-dark.show{opacity:1;pointer-events:auto}
+.reward{
+  position:fixed;left:50%;top:50%;z-index:46;width:min(380px,92vw);max-height:88dvh;overflow-y:auto;
+  transform:translate(-50%,-46%) scale(.9) rotate(1.5deg);opacity:0;pointer-events:none;
+  background:#26221b;color:#f4efe2;border:2.5px solid #171310;border-radius:18px 7px 20px 8px;
+  box-shadow:6px 8px 0 rgba(23,19,16,.4);padding:22px 24px 20px;text-align:center;
+  transition:transform .38s cubic-bezier(.2,1.3,.4,1),opacity .3s;
+}
+.reward.show{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1;pointer-events:auto}
+.reward::-webkit-scrollbar{width:8px}
+.reward::-webkit-scrollbar-track{background:#332e26}
+.reward::-webkit-scrollbar-thumb{background:#7d9c3f;border-radius:8px}
+.reward .r-head{font-family:var(--hand);font-size:24px;font-weight:700;letter-spacing:.5px}
+.reward .r-head-zh{font-family:var(--zh);font-size:13px;color:#bdb5a2;margin-top:2px}
+.reward .r-art{margin:14px auto 6px;width:150px;height:150px}
+.reward .r-name{font-family:var(--hand);font-size:26px;font-weight:700;color:#a8c46a}
+.reward .r-flavor{font-family:var(--hand);font-size:16px;color:#bdb5a2;margin-top:2px}
+.reward .r-quote{font-family:var(--hand);font-size:17px;line-height:1.45;color:#e6dfcd;margin:14px 6px 4px;position:relative;padding:0 14px}
+.reward .r-quote::before{content:"“";position:absolute;left:-2px;top:-6px;font-size:26px;color:#7d9c3f}
+.reward .r-quote::after{content:"”";position:absolute;right:-2px;bottom:-10px;font-size:26px;color:#7d9c3f}
+.reward .r-cat{font-family:var(--hand);font-size:15px;color:#bdb5a2;text-align:right;margin:2px 8px 10px}
+.reward .r-yarn{font-family:var(--zh);font-size:14px;color:#e8c53c;margin-bottom:14px}
+.reward .r-go{width:100%;font-family:var(--zh);font-size:17px;letter-spacing:2px;padding:12px;cursor:pointer;
+  background:#7d9c3f;color:#1d2410;border:2.5px solid #171310;border-radius:var(--sketch-r);
+  box-shadow:3px 4px 0 rgba(23,19,16,.5);transition:.15s}
+.reward .r-go:hover{background:#8bab4c;transform:translateY(-2px)}
+.reward .r-go:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(23,19,16,.5)}
+.reward .r-sub{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.reward .r-sub button{background:none;border:none;cursor:pointer;font-family:var(--hand);font-size:16px;color:#bdb5a2;
+  border-bottom:1.5px dashed #6b6355;padding-bottom:1px;transition:.15s}
+.reward .r-sub button:hover{color:#f4efe2;border-bottom-color:#e8c53c}
+/* ================= shop ================= */
+.shop{
+  position:fixed;left:50%;bottom:0;z-index:47;width:min(560px,100vw);max-height:78dvh;
+  transform:translate(-50%,105%);transition:transform .4s cubic-bezier(.2,.9,.3,1);
+  background:#26221b;color:#f4efe2;border:2.5px solid #171310;border-bottom:none;
+  border-radius:20px 10px 0 0;box-shadow:0 -8px 30px rgba(23,19,16,.4);
+  display:flex;flex-direction:column;
+}
+.shop.open{transform:translate(-50%,0)}
+.shop-grip{width:52px;height:5px;border-radius:4px;background:#6b6355;margin:10px auto 4px;flex:none}
+.shop-head{display:flex;align-items:center;gap:10px;padding:6px 18px 10px;flex:none}
+.shop-head h3{font-family:var(--zh);font-size:19px;letter-spacing:2px}
+.shop-head .hand{font-family:var(--hand);font-size:16px;color:#bdb5a2}
+.yarn-pill{margin-left:auto;display:flex;align-items:center;gap:6px;background:#332e26;border:2px solid #171310;
+  border-radius:999px;padding:5px 13px;font-family:var(--num);font-weight:800;font-size:15px;color:#e8c53c}
+.shop-close{background:#332e26;border:2px solid #171310;color:#f4efe2;border-radius:10px 4px 11px 5px;
+  width:30px;height:30px;cursor:pointer;font-size:14px;transition:.15s}
+.shop-close:hover{background:#4a443a}
+.shop-tabs{display:flex;gap:8px;padding:0 18px 12px;flex:none}
+.shop-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 6px;cursor:pointer;
+  background:#332e26;border:2px solid #171310;border-radius:12px 5px 13px 6px;color:#bdb5a2;
+  font-family:var(--zh);font-size:14px;transition:.18s}
+.shop-tab:hover{transform:translateY(-1px);color:#f4efe2}
+.shop-tab.active{background:#7d9c3f;color:#1d2410;border-color:#171310}
+.shop-body{overflow-y:auto;padding:4px 18px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shop-body::-webkit-scrollbar{width:9px}
+.shop-body::-webkit-scrollbar-track{background:#332e26}
+.shop-body::-webkit-scrollbar-thumb{background:#7d9c3f;border-radius:8px;border:2px solid #332e26}
+.shop-item{background:#332e26;border:2px solid #171310;border-radius:14px 6px 15px 7px;padding:12px 10px 10px;
+  text-align:center;display:flex;flex-direction:column;gap:6px;transition:.18s;position:relative}
+.shop-item:hover{transform:translateY(-2px)}
+.shop-item.equipped{border-color:#e8c53c;box-shadow:0 0 0 2px rgba(232,197,60,.35)}
+.shop-item .prev{height:64px;display:grid;place-items:center}
+.shop-item .prev svg{width:60px;height:60px}
+.shop-item .nm{font-family:var(--zh);font-size:13.5px}
+.shop-item .en{font-family:var(--hand);font-size:13px;color:#bdb5a2;line-height:1}
+.shop-item .st{font-family:var(--hand);font-size:13px;min-height:16px}
+.shop-item .st.owned{color:#a8c46a}
+.shop-item .st.eq{color:#e8c53c}
+.shop-item .buy{font-family:var(--zh);font-size:12.5px;padding:6px 8px;cursor:pointer;border:2px solid #171310;
+  border-radius:9px 4px 10px 5px;background:#7d9c3f;color:#1d2410;transition:.15s}
+.shop-item .buy:hover{background:#8bab4c}
+.shop-item .buy:disabled{background:#4a443a;color:#8d8574;cursor:not-allowed}
+.shop-item .buy.eq{background:#e8c53c;color:#3d2c00}
+.shop-item.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+/* gift shelf */
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.shelf-slot{aspect-ratio:1;border:2px dashed rgba(47,42,36,.35);border-radius:10px 4px 11px 5px;
+  display:grid;place-items:center;position:relative;background:#fffdf6}
+.shelf-slot.owned{border-style:solid;border-color:var(--ink);box-shadow:2px 2px 0 rgba(47,42,36,.18)}
+.shelf-slot svg{width:70%;height:70%}
+.shelf-slot .q{font-family:var(--hand);font-size:22px;color:rgba(47,42,36,.3)}
+.shelf-slot .cnt{position:absolute;right:-4px;top:-6px;background:var(--tomato);color:#fffdf6;border:1.5px solid var(--ink);
+  border-radius:999px;font-family:var(--num);font-size:10px;font-weight:800;padding:1px 6px}
+.shelf-slot .gn{position:absolute;left:0;right:0;bottom:-16px;font-size:10px;color:var(--ink-soft);text-align:center}
+.shelf-wrap{padding-bottom:16px}
+/* yarn chip in top bar */
+#shopBtn .b{color:var(--tomato-deep)}
+/* night theme readability */
+body[data-bg="night"]{--digit-ink:#f2ecd9;--hand-ink:#dfe3ee;--hand-soft:#aeb6cc}
+.hand-label{color:var(--hand-soft,var(--ink-soft))}
+.hold-zone .hand{color:var(--digit-ink,var(--ink))}
+.hold-zone .sub{color:var(--hand-soft,var(--ink-soft))}
+.task-hand{color:var(--tomato-deep)}
+body[data-bg="night"] .task-hand{color:#ffd98f}
+body[data-bg="night"] .task-line{color:#f2ecd9;border-bottom-color:rgba(242,236,217,.5)}
+body[data-bg="night"] .task-line::placeholder{color:rgba(242,236,217,.45)}
+body[data-bg="night"] .hand-label.small{background:rgba(47,58,85,.72)}
+body[data-bg="night"] .hold-bar{border-color:#f2ecd9;background:rgba(242,236,217,.25)}
+/* ================= responsive ================= */
+@media (max-width:900px){
+  #journalBtn{display:inline-flex}
+  .journal{position:fixed;top:0;right:0;bottom:0;width:min(392px,94vw);transform:translateX(105%);
+    transition:transform .38s cubic-bezier(.2,.9,.3,1);box-shadow:-8px 0 30px rgba(23,19,16,.25)}
+  .journal.open{transform:none}
+  .j-close{display:inline-flex}
+  .scrim{position:fixed;inset:0;background:rgba(23,19,16,.35);z-index:34;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.show{opacity:1;pointer-events:auto}
+}
+@media (min-width:901px){ .scrim{display:none} .digits-wrap{top:5%} }
+@media (max-height:520px){
+  .digits-wrap{top:2%}
+  .digits svg{height:44px}
+  .digits path{stroke-width:12}
+  .hand-label{font-size:16px}
+  .hand-label.small{display:none}
+  .bottom{gap:6px;padding-bottom:10px}
+  .hold-zone{padding:4px 20px}
+  .hold-zone .hand{font-size:18px}
+  .hold-zone .sub{font-size:12px}
+  .btn-start{padding:8px 22px;font-size:15px}
+  .task-line{margin-top:2px}
+}
+@media (max-width:480px){
+  .chip{font-size:12.5px;padding:6px 11px}
+  .chip.hand{font-size:14px}
+  #shopBtn .txt{display:none}
+  .digits svg{height:60px}
+  .digits path{stroke-width:11}
+  .btn-start{font-size:17px;padding:12px 26px}
+  .hold-zone .hand{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body data-mode="focus" data-running="0" data-paused="0">
+<div class="app">
+<!-- ==================== STAGE ==================== -->
+<section class="stage" id="stage">
+  <svg class="scene" viewBox="0 0 1000 1700" preserveAspectRatio="xMidYMax slice" aria-label="手绘房间：绿沙发上的白猫、落地灯与红掌">
+    <defs>
+      <filter id="wob" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7"/>
+      </filter>
+      <filter id="wobS" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+      </filter>
+      <radialGradient id="glowG" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffcf7a" stop-opacity=".85"/>
+        <stop offset="45%" stop-color="#f7b955" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#f7b955" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="cord" width="9" height="9" patternUnits="userSpaceOnUse">
+        <rect width="9" height="9" fill="#7d9c3f"/>
+        <path d="M0 4.5 H9" stroke="#6a8833" stroke-width="2.4"/>
+        <path d="M4.5 0 V9" stroke="#8bab4c" stroke-width="1.3"/>
+      </pattern>
+      <pattern id="floorBrush" width="120" height="46" patternUnits="userSpaceOnUse">
+        <rect width="120" height="46" fill="#3d9b50"/>
+        <path d="M6 12 q22 -7 44 0 t44 0" stroke="#348a45" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M-10 34 q26 6 52 0 t52 0" stroke="#4aa75c" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </pattern>
+      <pattern id="floorDusk" width="120" height="46" patternUnits="userSpaceOnUse">
+        <rect width="120" height="46" fill="#b0764a"/>
+        <path d="M6 12 q22 -7 44 0 t44 0" stroke="#9c6540" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M-10 34 q26 6 52 0 t52 0" stroke="#c08557" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </pattern>
+      <pattern id="floorNight" width="120" height="46" patternUnits="userSpaceOnUse">
+        <rect width="120" height="46" fill="#2e3f66"/>
+        <path d="M6 12 q22 -7 44 0 t44 0" stroke="#27365a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M-10 34 q26 6 52 0 t52 0" stroke="#3a4d7a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </pattern>
+      <pattern id="floorCream" width="120" height="46" patternUnits="userSpaceOnUse">
+        <rect width="120" height="46" fill="#a8a13c"/>
+        <path d="M6 12 q22 -7 44 0 t44 0" stroke="#948d33" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M-10 34 q26 6 52 0 t52 0" stroke="#b8b14b" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </pattern>
+      <pattern id="cordRed" width="9" height="9" patternUnits="userSpaceOnUse">
+        <rect width="9" height="9" fill="#c8502e"/>
+        <path d="M0 4.5 H9" stroke="#b03a22" stroke-width="2.4"/>
+        <path d="M4.5 0 V9" stroke="#d96a45" stroke-width="1.3"/>
+      </pattern>
+      <pattern id="weaveBlue" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#3f63c4"/>
+        <rect width="7" height="7" fill="#4aa7c9"/>
+        <rect x="7" y="7" width="7" height="7" fill="#4aa7c9"/>
+      </pattern>
+      <pattern id="plankWood" width="26" height="12" patternUnits="userSpaceOnUse">
+        <rect width="26" height="12" fill="#b0762a"/>
+        <path d="M0 6 H26" stroke="#8a5a33" stroke-width="2"/>
+        <path d="M13 0 V6 M0 6 V12 M26 6 V12" stroke="#8a5a33" stroke-width="1.6"/>
+      </pattern>
+      <pattern id="rugStripe" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-1.5)">
+        <rect width="26" height="26" fill="#f4f1e6"/>
+        <rect y="0" width="26" height="12" fill="#3f63c4"/>
+      </pattern>
+      <pattern id="check" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#f2efdd"/>
+        <path d="M0 8 H16 M8 0 V16" stroke="#a9b077" stroke-width="3"/>
+      </pattern>
+    </defs>
+
+    <!-- wall & floor -->
+    <rect id="wall" x="-6000" y="-1200" width="13000" height="2260"/>
+    <rect id="floorRect" x="-6000" y="1052" width="13000" height="1800" fill="url(#floorBrush)"/>
+    <g filter="url(#wob)">
+      <path id="floorEdge" d="M-6000 1052 H7000" stroke="#2e7d3e" stroke-width="5" fill="none"/>
+    </g>
+
+    <!-- rug -->
+    <g filter="url(#wob)">
+      <path d="M180 1330 L820 1330 L880 1560 L120 1560 Z" fill="url(#rugStripe)" stroke="#2f2a24" stroke-width="4"/>
+      <g stroke="#e8c53c" stroke-width="5" stroke-linecap="round">
+        <path d="M126 1566 l-6 26"/><path d="M170 1568 l-4 27"/><path d="M214 1570 l-3 27"/><path d="M258 1571 l-2 28"/>
+        <path d="M302 1572 l0 28"/><path d="M346 1573 l0 28"/><path d="M390 1573 l1 28"/><path d="M434 1574 l1 28"/>
+        <path d="M478 1574 l2 28"/><path d="M522 1574 l2 28"/><path d="M566 1573 l3 28"/><path d="M610 1573 l3 28"/>
+        <path d="M654 1572 l4 28"/><path d="M698 1571 l4 27"/><path d="M742 1570 l5 27"/><path d="M786 1568 l6 26"/>
+        <path d="M830 1566 l7 26"/><path d="M866 1562 l8 25"/>
+      </g>
+    </g>
+
+    <!-- side table + anthurium -->
+    <g filter="url(#wob)">
+      <path d="M180 1080 q70 -16 140 0 l-12 26 q-58 12 -116 0 Z" fill="#8a5a33" stroke="#2f2a24" stroke-width="4"/>
+      <path d="M232 1106 l-14 118 M268 1106 l16 118" stroke="#6d4426" stroke-width="10" stroke-linecap="round"/>
+      <path d="M222 1010 q28 -12 56 0 l-8 62 q-20 8 -40 0 Z" fill="#3a332c" stroke="#2f2a24" stroke-width="4"/>
+      <g class="plant-leaf l1">
+        <path d="M250 1010 C240 950 200 930 168 942 C186 986 216 1002 250 1010 Z" fill="#4f8f45" stroke="#2f2a24" stroke-width="3.5"/>
+      </g>
+      <g class="plant-leaf l2">
+        <path d="M252 1010 C262 946 306 928 336 944 C318 988 286 1004 252 1010 Z" fill="#5da251" stroke="#2f2a24" stroke-width="3.5"/>
+      </g>
+      <g class="plant-leaf l3">
+        <path d="M250 1012 C246 962 250 918 262 894" stroke="#3c6e35" stroke-width="5" fill="none"/>
+        <path d="M262 894 C240 862 244 826 270 812 C296 828 296 868 262 894 Z" fill="#c8322b" stroke="#2f2a24" stroke-width="3.5"/>
+        <path d="M268 880 L272 840" stroke="#e8c53c" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g class="plant-leaf l2">
+        <path d="M246 1012 C220 972 190 962 168 972" stroke="#3c6e35" stroke-width="5" fill="none"/>
+        <path d="M168 972 C142 950 140 918 162 902 C188 914 192 950 168 972 Z" fill="#d94f30" stroke="#2f2a24" stroke-width="3.5"/>
+        <path d="M166 958 L160 926" stroke="#e8c53c" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <g class="plant-leaf l1">
+        <path d="M256 1012 C288 976 322 968 344 980" stroke="#3c6e35" stroke-width="5" fill="none"/>
+        <path d="M344 980 C372 962 376 930 356 912 C330 922 324 956 344 980 Z" fill="#c8322b" stroke="#2f2a24" stroke-width="3.5"/>
+        <path d="M348 966 L356 936" stroke="#e8c53c" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- wall frames -->
+    <g filter="url(#wobS)">
+      <rect x="288" y="560" width="118" height="140" fill="#8b8f94" stroke="#2f2a24" stroke-width="4"/>
+      <rect x="300" y="572" width="94" height="116" fill="#e88f86"/>
+      <path d="M352 606 C368 588 388 590 392 606 C396 622 380 630 366 626" fill="#e88f86" stroke="#f3b7ae" stroke-width="8"/>
+      <path d="M312 688 L312 640 L326 652 L340 636 L354 652 L368 640 L368 688 Z" fill="#22201d"/>
+      <path d="M322 664 l10 6 M352 664 l-10 6" stroke="#e4e7cf" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M330 678 q10 -6 20 0" stroke="#e4e7cf" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g transform="translate(-20 300)">
+        <rect x="452" y="452" width="62" height="76" fill="#3f63c4" stroke="#2f2a24" stroke-width="3.5" transform="rotate(-3 483 490)"/>
+        <path d="M466 480 q10 -12 20 0 q10 12 20 0 M470 500 l24 0 M474 512 l16 0" stroke="#dfe6f7" stroke-width="3.5" fill="none" stroke-linecap="round" transform="rotate(-3 483 490)"/>
+        <circle cx="483" cy="452" r="6" fill="#e8c53c" stroke="#2f2a24" stroke-width="2.5"/>
+      </g>
+    </g>
+
+    <!-- floor lamp -->
+    <g filter="url(#wob)">
+      <path d="M762 1240 C776 1000 764 760 706 560 C700 540 694 528 688 520" stroke="#5d4a33" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M762 1240 C776 1000 764 760 706 560" stroke="#7a6247" stroke-width="5" fill="none" stroke-dasharray="3 9"/>
+      <path d="M688 520 l-4 66" stroke="#4a3a28" stroke-width="6"/>
+      <path d="M672 586 q12 -10 26 0 l-4 16 q-9 6 -18 0 Z" fill="#3a332c" stroke="#2f2a24" stroke-width="3"/>
+      <circle id="bulbGlow" cx="684" cy="646" r="120" fill="url(#glowG)"/>
+      <path id="bulbCore" d="M684 602 C660 602 646 622 646 644 C646 668 664 682 684 682 C704 682 722 668 722 644 C722 622 708 602 684 602 Z" fill="#f2b544" stroke="#2f2a24" stroke-width="4"/>
+      <path d="M672 640 q6 -12 12 0 q6 12 12 0" stroke="#b0762a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M740 1244 q22 -10 44 0 l-6 16 q-16 6 -32 0 Z" fill="#4a3a28" stroke="#2f2a24" stroke-width="3.5"/>
+      <circle class="mote" cx="660" cy="700" r="4" fill="#ffe1a1"/>
+      <circle class="mote m2" cx="706" cy="720" r="3" fill="#ffe1a1"/>
+      <circle class="mote m3" cx="684" cy="740" r="3.5" fill="#ffe1a1"/>
+    </g>
+
+    <!-- armchair -->
+    <g filter="url(#wob)">
+      <path id="chArmL" d="M318 1010 q-26 8 -26 44 l0 150 q0 26 26 26 l36 0 l0 -220 Z" fill="url(#cord)" stroke="#2f2a24" stroke-width="4.5"/>
+      <path id="chArmR" d="M682 1010 q26 8 26 44 l0 150 q0 26 -26 26 l-36 0 l0 -220 Z" fill="url(#cord)" stroke="#2f2a24" stroke-width="4.5"/>
+      <path id="chBack" d="M354 986 q146 -22 292 0 l0 150 l-292 0 Z" fill="url(#cord)" stroke="#2f2a24" stroke-width="4.5"/>
+      <path id="chSeat" d="M340 1136 q160 -18 320 0 l14 96 q-174 20 -348 0 Z" fill="#8bab4c" stroke="#2f2a24" stroke-width="4.5"/>
+      <path id="chSeatLines" d="M352 1160 q148 -14 296 0 M350 1188 q150 -12 300 0 M348 1214 q152 -10 304 0" stroke="#6a8833" stroke-width="3" fill="none"/>
+      <path id="chBase" d="M330 1232 l340 0 l10 60 q-180 18 -360 0 Z" fill="#6f8c36" stroke="#2f2a24" stroke-width="4.5"/>
+      <path d="M348 1292 l-8 44 M652 1292 l8 44" stroke="#4a3a28" stroke-width="11" stroke-linecap="round"/>
+      <!-- pillow -->
+      <path d="M420 900 q80 -18 160 0 q14 60 0 118 q-80 16 -160 0 q-14 -58 0 -118 Z" fill="url(#check)" stroke="#2f2a24" stroke-width="4" transform="rotate(-2 500 960)"/>
+    </g>
+
+    <!-- cat -->
+    <g filter="url(#wobS)">
+      <g id="catTail">
+        <path d="M598 1180 C640 1176 660 1148 658 1108 C656 1078 640 1066 626 1076 C616 1084 620 1098 632 1098" fill="none" stroke="#2f2a24" stroke-width="24" stroke-linecap="round"/>
+        <path d="M598 1180 C640 1176 660 1148 658 1108 C656 1078 640 1066 626 1076 C616 1084 620 1098 632 1098" fill="none" stroke="#fbf9f2" stroke-width="17" stroke-linecap="round" id="catTailInner"/>
+      </g>
+      <g id="catBody">
+        <path id="catFur" d="M462 1072 C430 1090 408 1130 404 1170 C402 1192 414 1204 440 1206 L570 1206 C596 1204 608 1192 606 1170 C602 1130 580 1090 548 1072 C532 1084 478 1084 462 1072 Z" fill="#fbf9f2" stroke="#2f2a24" stroke-width="4"/>
+        <path d="M505 1085 C530 1085 545 1115 545 1150 C545 1185 528 1200 505 1200 C482 1200 465 1185 465 1150 C465 1115 480 1085 505 1085 Z" fill="#f7ecd7"/>
+        <g id="catPatches" opacity="0">
+          <path d="M420 1120 q26 -14 44 4 q-10 22 -36 16 q-12 -10 -8 -20 Z" fill="#6b4f3a"/>
+          <path d="M560 1128 q22 -10 34 8 q-6 18 -28 14 q-12 -10 -6 -22 Z" fill="#6b4f3a"/>
+          <path d="M470 986 q3 10 0 16 M505 982 q0 10 0 16 M540 986 q-3 10 0 16" stroke="#6b4f3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+        <path id="catEars" d="M462 1004 L446 934 L498 980 Z M548 1004 L564 934 L512 980 Z" fill="#fbf9f2" stroke="#2f2a24" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M466 992 L458 954 L488 978 Z M544 992 L552 954 L522 978 Z" fill="#e8b7b0" opacity=".9"/>
+        <path id="catHead" d="M505 975 C537 975 560 999 560 1030 C560 1061 537 1085 505 1085 C473 1085 450 1061 450 1030 C450 999 473 975 505 975 Z" fill="#fbf9f2" stroke="#2f2a24" stroke-width="4"/>
+        <ellipse cx="505" cy="1054" rx="28" ry="20" fill="#f7ecd7"/>
+        <g id="catPaws" fill="#f7ecd7" stroke="#2f2a24" stroke-width="3.5">
+          <ellipse cx="478" cy="1200" rx="22" ry="11"/>
+          <ellipse cx="532" cy="1200" rx="22" ry="11"/>
+        </g>
+        <g id="catFace">
+          <g id="eyesClosed">
+            <path class="ln" d="M472 1030 q11 10 22 0 M516 1030 q11 10 22 0" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <g id="eyesOpen">
+            <circle class="fl" cx="483" cy="1030" r="5"/>
+            <circle class="fl" cx="527" cy="1030" r="5"/>
+            <circle cx="485" cy="1028" r="1.6" fill="#fffdf6"/>
+            <circle cx="529" cy="1028" r="1.6" fill="#fffdf6"/>
+          </g>
+          <path d="M499 1046 l12 0 l-6 8 Z" fill="#e0a1a1" stroke="#2f2a24" stroke-width="2" stroke-linejoin="round"/>
+          <path class="ln" d="M505 1054 q-5 8 -13 5 M505 1054 q5 8 13 5" fill="none" stroke-width="3" stroke-linecap="round"/>
+          <path class="ln" d="M478 1046 L432 1038 M478 1054 L430 1054 M478 1062 L434 1070 M532 1046 L578 1038 M532 1054 L580 1054 M532 1062 L576 1070" fill="none" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>
+          <path class="ln" d="M482 1162 L482 1190 M528 1162 L528 1190" fill="none" stroke-width="2.5" opacity=".35" stroke-linecap="round"/>
+          <path class="ln" d="M470 1195 l0 8 M486 1195 l0 8 M524 1195 l0 8 M540 1195 l0 8" fill="none" stroke-width="2.5" opacity=".8" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g id="zzz" font-family="Caveat, cursive" fill="#6b6355" font-weight="700">
+        <text x="620" y="980" font-size="34">z</text>
+        <text x="648" y="946" font-size="27">z</text>
+        <text x="670" y="918" font-size="21">z</text>
+      </g>
+    </g>
+  </svg>
+  <div class="grain"></div>
+
+  <header class="top">
+    <button class="chip" id="journalBtn">📒 手帐 <span class="b" id="chipCount">0</span></button>
+    <div class="chip" title="连续打卡">🔥 <span class="b" id="streakNum">0</span></div>
+    <div class="spacer"></div>
+    <button class="chip" id="shopBtn" title="打开商店">🧶 <span class="b" id="yarnNum">0</span><span class="txt"> 商店</span></button>
+    <button class="chip hand" id="ambientBtn">Ambient Sounds ♪</button>
+    <button class="chip" id="muteBtn" title="全部静音">🔔</button>
+  </header>
+
+  <div class="digits-wrap">
+    <div class="digits" id="digits" title="轻触开始 / 暂停">25:00</div>
+    <div class="hand-label" id="modeHand">focus time · 专注</div>
+    <div class="cycle-dots" id="cycleDots" title="本轮进度"></div>
+    <div class="task-hand" id="taskHand"></div>
+    <input class="task-line idle-only" id="taskInput" maxlength="40" placeholder="这一刻，专注做什么？" autocomplete="off">
+    <div class="hand-label small" id="tapHint">tap the numbers to pause</div>
+  </div>
+
+  <div class="bottom">
+    <div class="mode-row idle-only">
+      <button class="mode-chip active" data-mode="focus">🍅 专注</button>
+      <button class="mode-chip" data-mode="short">🌿 短休</button>
+      <button class="mode-chip" data-mode="long">🌊 长休</button>
+    </div>
+    <div class="idle-row idle-only">
+      <div class="stepper">
+        <button id="durMinus" aria-label="减少时长">−</button>
+        <span class="val" id="durVal">25 min</span>
+        <button id="durPlus" aria-label="增加时长">＋</button>
+      </div>
+      <button class="btn-start" id="startBtn">开始专注</button>
+    </div>
+    <div class="run-row">
+      <div class="hold-zone" id="holdZone" tabindex="0" role="button" aria-label="长按取消本节">
+        <span class="hand">Hold to cancel</span>
+        <span class="sub" id="holdSub">cancel within 21s · 21 秒内无惩罚</span>
+        <div class="hold-bar"><i id="holdFill"></i></div>
+      </div>
+    </div>
+  </div>
+  <button class="chip pause-chip" id="pauseChip">⏸ 暂停</button>
+
+  <div class="stamp" id="stamp">打卡 +1 🍅</div>
+
+  <div class="panel-card ambient" id="ambientPanel">
+    <h3>Ambient Sounds <small>环境音 · 合成-loop</small></h3>
+    <div id="ambRows"></div>
+    <div class="vol-row"><span>音量</span><input type="range" id="ambVol" min="0" max="100" value="60"></div>
+  </div>
+</section>
+
+<!-- ==================== JOURNAL ==================== -->
+<aside class="journal" id="journal">
+  <div class="j-head">
+    <h2>📒 打卡手帐</h2><span class="hand">focus journal</span>
+    <button class="chip j-close" id="journalClose">✕ 收起</button>
+  </div>
+  <div class="j-sub" id="jDate"></div>
+
+  <div class="j-stats">
+    <div class="j-stat a" id="statToday"><div class="n" id="todayCount">0</div><div class="l">今日番茄</div></div>
+    <div class="j-stat b" id="statMin"><div class="n" id="todayMin">0</div><div class="l">专注分钟</div></div>
+    <div class="j-stat c" id="statStreak"><div class="n" id="streakDays">0</div><div class="l">连续打卡</div></div>
+  </div>
+
+  <div class="j-sec">📊 本周专注 <span class="tag" id="weekTotal"></span></div>
+  <div class="chart" id="chart"></div>
+
+  <div class="j-sec">🖋 打卡记录 <span class="tag" id="logTotal"></span></div>
+  <div class="log-tools">
+    <button class="lt-chip active" data-filter="all">全部</button>
+    <button class="lt-chip" data-filter="today">今天</button>
+    <button class="lt-chip" data-filter="abandon">放弃</button>
+    <button class="lt-chip sort" id="sortBtn" title="切换排序">⇅ 最新</button>
+  </div>
+  <div class="log-list" id="logList"></div>
+
+  <div class="j-sec">🎁 礼物图鉴 <span class="tag" id="giftTotal"></span></div>
+  <div class="shelf-wrap"><div class="shelf" id="shelf"></div></div>
+
+  <div class="j-sec">⚙️ 节奏调节 <span class="tag">rhythm</span></div>
+  <div class="set-block">
+    <div class="set-row">
+      <label>专注时长 <output id="outFocus">25 分钟</output></label>
+      <input type="range" id="setFocus" min="5" max="60" step="5" value="25">
+    </div>
+    <div class="set-row green">
+      <label>短休息 <output id="outShort">5 分钟</output></label>
+      <input type="range" id="setShort" min="1" max="15" step="1" value="5">
+    </div>
+    <div class="set-row blue">
+      <label>长休息 <output id="outLong">15 分钟</output></label>
+      <input type="range" id="setLong" min="5" max="30" step="5" value="15">
+    </div>
+    <div class="set-inline"><span>长休息间隔</span>
+      <div class="stepper"><button id="everyMinus">−</button><span class="val"><span id="everyVal">4</span> 🍅</span><button id="everyPlus">＋</button></div>
+    </div>
+    <div class="set-inline"><span>休息结束自动专注</span>
+      <label class="sw"><input type="checkbox" id="autoFocus"><span class="tr"></span></label></div>
+    <div class="set-inline"><span>专注结束自动休息</span>
+      <label class="sw"><input type="checkbox" id="autoBreak" checked><span class="tr"></span></label></div>
+    <button class="j-reset" id="resetSettings">恢复默认节奏</button>
+  </div>
+  <div class="j-foot">every tomato is a stamp for future you 🍅</div>
+</aside>
+</div>
+<div class="scrim-dark" id="rewardScrim"></div>
+<div class="reward" id="reward" role="dialog" aria-modal="true" aria-label="专注完成奖励">
+  <div class="r-head" id="rHead">You focused for 25 minutes</div>
+  <div class="r-head-zh" id="rHeadZh">本次专注 25 分钟 · 猫咪留下了礼物</div>
+  <div class="r-art" id="rArt"></div>
+  <div class="r-name" id="rName"></div>
+  <div class="r-flavor" id="rFlavor"></div>
+  <div class="r-quote" id="rQuote"></div>
+  <div class="r-cat" id="rCat"></div>
+  <div class="r-yarn" id="rYarn"></div>
+  <button class="r-go" id="rGo">Take a Break · 去休息</button>
+  <div class="r-sub">
+    <button id="rShare">Share with friends · 分享</button>
+    <button id="rHome">Return to Home · 回到房间</button>
+  </div>
+</div>
+<div class="shop" id="shop" role="dialog" aria-label="猫咪商店">
+  <div class="shop-grip"></div>
+  <div class="shop-head">
+    <h3>🛍 猫咪商店</h3><span class="hand">cat shop</span>
+    <div class="yarn-pill">🧶 <span id="yarnShop">0</span></div>
+    <button class="shop-close" id="shopClose" aria-label="关闭商店">✕</button>
+  </div>
+  <div class="shop-tabs">
+    <button class="shop-tab active" data-cat="cats">🐱 猫咪</button>
+    <button class="shop-tab" data-cat="furn">🪑 家具</button>
+    <button class="shop-tab" data-cat="bg">🖼 背景</button>
+  </div>
+  <div class="shop-body" id="shopBody"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<canvas id="fx"></canvas>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ============ state ============ */
+const KEY = "cat-chair-clock-v1";
+const DEFAULTS = { focus:25, short:5, long:15, every:4, autoFocus:false, autoBreak:true, sound:true, ambVol:60, amb:{rain:true},
+  yarn:12, owned:{cats:["white"],furn:["green"],bg:["sage"]}, equipped:{cat:"white",furn:"green",bg:"sage"}, gifts:{} };
+const MODE_HAND = { focus:"focus time · 专注", short:"short break · 歇口气", long:"long break · 好好放松" };
+let settings = {...DEFAULTS, amb:{rain:true}, owned:{cats:["white"],furn:["green"],bg:["sage"]}, equipped:{cat:"white",furn:"green",bg:"sage"}, gifts:{}};
+let history = [];
+let mode = "focus", running = false, paused = false;
+let remaining = 25*60, endAt = null, cycle = 0, sessionStart = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      settings = {...DEFAULTS, ...(d.settings||{}),
+        amb:{...(d.settings&&d.settings.amb||{})},
+        owned:{cats:["white"],furn:["green"],bg:["sage"], ...((d.settings&&d.settings.owned)||{})},
+        equipped:{cat:"white",furn:"green",bg:"sage", ...((d.settings&&d.settings.equipped)||{})},
+        gifts:{...((d.settings&&d.settings.gifts)||{})}};
+      history = Array.isArray(d.history)? d.history : [];
+      cycle = d.cycle||0;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, history, cycle})); }catch(e){} }
+function seed(){
+  const tasks = ["写周报","背英语单词","读《原子习惯》","复习高数","代码练习","整理笔记","画速写","练琴"];
+  const now = new Date();
+  for(let d=6;d>=1;d--){
+    const n = 2+Math.floor(Math.random()*5);
+    for(let i=0;i<n;i++){
+      const day = new Date(now); day.setDate(now.getDate()-d);
+      day.setHours(9+Math.floor(Math.random()*11), Math.floor(Math.random()*60),0,0);
+      history.push({id:"seed-"+d+"-"+i, task:tasks[Math.floor(Math.random()*tasks.length)], ts:day.getTime(), min:25});
+    }
+  }
+  history.sort((a,b)=>b.ts-a.ts); save();
+}
+const $ = id => document.getElementById(id);
+const dayKey = ts => { const d=new Date(ts); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+const todayKey = () => dayKey(Date.now());
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const modeFull = m => settings[m]*60;
+const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ============ audio: sfx + ambient ============ */
+let actx=null, master=null, ambMaster=null;
+function ctx(){
+  const AC = window.AudioContext||window.webkitAudioContext;
+  if(!AC) return null;
+  if(!actx){
+    actx = new AC();
+    master = actx.createGain(); master.gain.value = settings.sound? .55 : 0; master.connect(actx.destination);
+    ambMaster = actx.createGain(); ambMaster.gain.value = settings.ambVol/100*.5; ambMaster.connect(master);
+  }
+  if(actx.state==="suspended") actx.resume();
+  return actx;
+}
+function tone(f,t0,dur,type="sine",vol=.4){
+  const c=ctx(); if(!c||!settings.sound) return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(0,c.currentTime+t0);
+  g.gain.linearRampToValueAtTime(vol,c.currentTime+t0+.015);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+dur);
+  o.connect(g); g.connect(master); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05);
+}
+const sfx = {
+  click(){ tone(620,0,.07,"triangle",.22); },
+  start(){ tone(392,0,.12,"sine",.35); tone(523.25,.1,.2,"sine",.35); },
+  pause(){ tone(523.25,0,.1,"sine",.28); tone(392,.09,.16,"sine",.28); },
+  done(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.5,"sine",.4)); tone(1568,.55,.7,"sine",.18); },
+  breakDone(){ tone(783.99,0,.25,"sine",.3); tone(659.25,.2,.35,"sine",.3); },
+  cancel(){ tone(330,0,.14,"triangle",.25); tone(247,.12,.22,"triangle",.25); },
+};
+/* ambient synthesis */
+const bufCache = {};
+function noiseBuffer(c, type){
+  if(bufCache[type]) return bufCache[type];
+  const len = c.sampleRate*2, buf = c.createBuffer(1,len,c.sampleRate), d = buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){
+    const w = Math.random()*2-1;
+    if(type==="brown"){ last=(last+.02*w)/1.02; d[i]=last*3.5; }
+    else if(type==="pink"){ last=(last+.05*w)/1.05; d[i]=last*2.2; }
+    else d[i]=w;
+  }
+  bufCache[type]=buf;
+  return buf;
+}
+const AMBS = [
+  {id:"rain", ico:"🌧", nm:"雨声", en:"rain on window"},
+  {id:"fire", ico:"🔥", nm:"炉火", en:"crackling fire"},
+  {id:"cafe", ico:"☕️", nm:"咖啡馆", en:"café murmur"},
+  {id:"birds",ico:"🐦", nm:"鸟鸣", en:"morning birds"},
+  {id:"wind", ico:"🍃", nm:"微风", en:"soft wind"},
+];
+const ambNodes = {};
+function buildAmb(id){
+  const c = ctx(); if(!c) return null;
+  const g = c.createGain(); g.gain.value=0; g.connect(ambMaster);
+  const nodes = {g, stops:[]};
+  const src = (type)=>{ const s=c.createBufferSource(); s.buffer=noiseBuffer(c,type); s.loop=true; s.start(); nodes.stops.push(s); return s; };
+  if(id==="rain"){
+    const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1400; f.Q.value=.6;
+    const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=500;
+    src("white").connect(f); f.connect(hp); hp.connect(g);
+    const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.17; lg.gain.value=.12;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start(); nodes.stops.push(lfo);
+    nodes.base=.5;
+  }else if(id==="fire"){
+    const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=420;
+    src("brown").connect(f); f.connect(g);
+    nodes.base=.55;
+    nodes.crackle = setInterval(()=>{
+      if(!settings.amb[id] || !settings.sound) return;
+      const t=c.currentTime, o=c.createBufferSource();
+      o.buffer=noiseBuffer(c,"white");
+      const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1200+Math.random()*2400; bp.Q.value=2;
+      const eg=c.createGain(); eg.gain.setValueAtTime(.001,t);
+      eg.gain.exponentialRampToValueAtTime(.12+Math.random()*.2,t+.008);
+      eg.gain.exponentialRampToValueAtTime(.001,t+.05+Math.random()*.06);
+      o.connect(bp); bp.connect(eg); eg.connect(g);
+      o.start(t); o.stop(t+.16);
+    }, 260);
+  }else if(id==="cafe"){
+    const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=700;
+    src("pink").connect(f); f.connect(g);
+    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=420; bp.Q.value=1.4;
+    const mg=c.createGain(); mg.gain.value=.5;
+    src("pink").connect(bp); bp.connect(mg); mg.connect(g);
+    const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.11; lg.gain.value=160;
+    lfo.connect(lg); lg.connect(bp.frequency); lfo.start(); nodes.stops.push(lfo);
+    nodes.base=.42;
+  }else if(id==="birds"){
+    nodes.base=.0001;
+    nodes.chirp = setInterval(()=>{
+      if(!settings.amb[id] || !settings.sound) return;
+      if(Math.random()<.45) return;
+      const t=c.currentTime, n=2+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++){
+        const o=c.createOscillator(), eg=c.createGain();
+        const f0=2100+Math.random()*1600, t0=t+i*(.14+Math.random()*.08);
+        o.type="sine";
+        o.frequency.setValueAtTime(f0,t0);
+        o.frequency.exponentialRampToValueAtTime(f0*(1.25+Math.random()*.3),t0+.07);
+        o.frequency.exponentialRampToValueAtTime(f0*.9,t0+.13);
+        eg.gain.setValueAtTime(.0001,t0);
+        eg.gain.exponentialRampToValueAtTime(.14,t0+.02);
+        eg.gain.exponentialRampToValueAtTime(.0001,t0+.15);
+        o.connect(eg); eg.connect(g); o.start(t0); o.stop(t0+.2);
+      }
+    }, 1500);
+  }else{ /* wind */
+    const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=380;
+    src("pink").connect(f); f.connect(g);
+    const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.07; lg.gain.value=220;
+    lfo.connect(lg); lg.connect(f.frequency); lfo.start(); nodes.stops.push(lfo);
+    const lfo2=c.createOscillator(), lg2=c.createGain(); lfo2.frequency.value=.05; lg2.gain.value=.16;
+    lfo2.connect(lg2); lg2.connect(g.gain); lfo2.start(); nodes.stops.push(lfo2);
+    nodes.base=.5;
+  }
+  return nodes;
+}
+function setAmb(id, on){
+  settings.amb[id]=on;
+  const c = ctx(); if(!c){ save(); return; }
+  if(on && !ambNodes[id]) ambNodes[id]=buildAmb(id);
+  const n = ambNodes[id];
+  if(n){
+    const t=c.currentTime;
+    n.g.gain.cancelScheduledValues(t);
+    n.g.gain.setTargetAtTime(on? (n.base||.4) : 0, t, .6);
+  }
+  save();
+}
+function renderAmbRows(){
+  $("ambRows").innerHTML = AMBS.map(a=>`
+    <div class="amb-row"><span class="ico">${a.ico}</span>
+      <span class="nm">${a.nm}<small>${a.en}</small></span>
+      <label class="sw"><input type="checkbox" data-amb="${a.id}" ${settings.amb[a.id]?"checked":""}><span class="tr"></span></label>
+    </div>`).join("");
+}
+$("ambRows").addEventListener("change", e=>{
+  const id = e.target.dataset.amb; if(!id) return;
+  setAmb(id, e.target.checked); sfx.click();
+});
+$("ambVol").addEventListener("input", e=>{
+  settings.ambVol = +e.target.value; paintRange(e.target);
+  if(ambMaster) ambMaster.gain.setTargetAtTime(settings.ambVol/100*.5, ctx().currentTime, .1);
+  save();
+});
+$("ambientBtn").addEventListener("click", ()=>{
+  ctx(); $("ambientPanel").classList.toggle("open"); sfx.click();
+});
+document.addEventListener("pointerdown", e=>{
+  if($("ambientPanel").classList.contains("open") &&
+     !e.target.closest("#ambientPanel") && !e.target.closest("#ambientBtn"))
+    $("ambientPanel").classList.remove("open");
+});
+function renderMute(){
+  $("muteBtn").textContent = settings.sound? "🔔" : "🔕";
+  $("muteBtn").classList.toggle("muted", !settings.sound);
+  $("muteBtn").title = settings.sound? "全部静音" : "取消静音";
+}
+$("muteBtn").addEventListener("click", ()=>{
+  settings.sound = !settings.sound;
+  if(master) master.gain.setTargetAtTime(settings.sound? .55:0, ctx().currentTime, .05);
+  renderMute(); save();
+  if(settings.sound) sfx.click();
+  toast(settings.sound? "声音已开启":"已静音", settings.sound? "🔔":"");
+});
+
+/* ============ confetti ============ */
+const fx=$("fx"), fctx=fx.getContext("2d");
+let parts=[], fxOn=false;
+function sizeFx(){ fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio;
+  fx.style.width=innerWidth+"px"; fx.style.height=innerHeight+"px"; }
+sizeFx(); addEventListener("resize", sizeFx);
+/* adaptive scene framing: portrait = immersive crop, landscape = full vignette */
+const sceneEl = document.querySelector(".scene");
+function fitScene(){
+  const st = $("stage");
+  const ar = st.clientWidth / Math.max(1, st.clientHeight);
+  if(ar < 0.8){
+    sceneEl.setAttribute("viewBox","0 0 1000 1700");
+    sceneEl.setAttribute("preserveAspectRatio","xMidYMax slice");
+  }else{
+    sceneEl.setAttribute("viewBox","0 -150 1000 1810");
+    sceneEl.setAttribute("preserveAspectRatio","xMidYMid meet");
+  }
+}
+fitScene(); addEventListener("resize", fitScene);
+const FXC=["#d94f30","#e8a13c","#7d9c3f","#3f63c4","#c8322b","#a8c46a","#f2b544"];
+function burst(n=140){
+  const r=$("stage").getBoundingClientRect();
+  const cx=(r.left+r.width/2)*devicePixelRatio, cy=(r.top+r.height*.42)*devicePixelRatio;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=(4+Math.random()*9)*devicePixelRatio;
+    parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6*devicePixelRatio,
+      s:(4+Math.random()*6)*devicePixelRatio,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,
+      c:FXC[Math.floor(Math.random()*FXC.length)],life:1,decay:.008+Math.random()*.012,
+      shape:Math.random()<.3?"circle":"rect"});
+  }
+  if(!fxOn){ fxOn=true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  fctx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.22*devicePixelRatio; p.vx*=.99; p.r+=p.vr; p.life-=p.decay;
+    fctx.save(); fctx.globalAlpha=Math.max(0,p.life); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle=p.c;
+    if(p.shape==="circle"){ fctx.beginPath(); fctx.arc(0,0,p.s/2,0,7); fctx.fill(); }
+    else fctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);
+    fctx.restore();
+  }
+  if(parts.length) requestAnimationFrame(fxLoop);
+  else { fxOn=false; fctx.clearRect(0,0,fx.width,fx.height); }
+}
+
+/* ============ toast ============ */
+function toast(msg, ico="🍅", undoFn=null, dur=3000){
+  const el=document.createElement("div");
+  el.className="toast";
+  el.innerHTML=`<span>${ico}</span><span>${msg}</span>`;
+  let timer;
+  const dismiss=()=>{ clearTimeout(timer); el.classList.add("out"); setTimeout(()=>el.remove(),280); };
+  if(undoFn){
+    const b=document.createElement("button");
+    b.className="undo"; b.textContent="撤销";
+    b.onclick=()=>{ undoFn(); dismiss(); };
+    el.appendChild(b); dur=5200;
+  }
+  $("toasts").appendChild(el);
+  timer=setTimeout(dismiss,dur);
+  while($("toasts").children.length>1) $("toasts").firstChild.remove();
+}
+
+/* ============ timer ============ */
+const DIGIT_PATHS = {
+  "0":"M50 10 C76 10 88 36 88 70 C88 104 76 130 50 130 C24 130 12 104 12 70 C12 36 24 10 50 10 Z",
+  "1":"M30 28 L52 12 L52 128 M28 128 L76 128",
+  "2":"M16 36 C14 12 84 8 84 38 C84 60 52 76 16 126 L86 126",
+  "3":"M18 24 C42 6 84 12 84 38 C84 58 62 66 50 66 C66 66 88 76 88 98 C88 126 42 134 16 112",
+  "4":"M62 128 L62 12 L12 90 L90 90",
+  "5":"M78 12 L26 12 L22 64 C44 54 88 62 88 96 C88 126 42 134 16 112",
+  "6":"M76 12 C42 32 16 60 16 94 C16 120 34 130 50 130 C72 130 88 116 88 96 C88 76 72 66 54 66 C36 66 20 78 17 94",
+  "7":"M14 12 L86 12 L46 128",
+  "8":"M50 68 C30 68 16 56 16 39 C16 18 32 10 50 10 C68 10 84 18 84 39 C84 56 70 68 50 68 C28 68 12 82 12 100 C12 122 30 130 50 130 C70 130 88 122 88 100 C88 82 72 68 50 68 Z",
+  "9":"M24 128 C58 108 84 80 84 46 C84 20 66 10 50 10 C28 10 12 24 12 44 C12 64 28 74 46 74 C64 74 80 62 83 46",
+  ":":"M50 44 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M50 96 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0"
+};
+const DIGIT_TILT = [-1.4, 1, -0.7, 1.3, -1];
+let lastDigits = "";
+function digitsSVG(str){
+  let x = 6, parts = [];
+  [...str].forEach((ch, i) => {
+    const adv = ch === ":" ? 60 : 100;
+    const ox = ch === ":" ? x - 20 : x;
+    parts.push(`<path d="${DIGIT_PATHS[ch]}" transform="translate(${ox} 0) rotate(${DIGIT_TILT[i % 5]} 50 70)"/>`);
+    x += adv + 4;
+  });
+  return `<svg viewBox="0 0 ${x + 2} 140" aria-hidden="true">${parts.join("")}</svg>`;
+}
+function renderCycleDots(){
+  const n = settings.every;
+  const done = mode === "long" ? n : cycle % n;
+  $("cycleDots").innerHTML = Array.from({length: n}, (_, i) => `<i class="${i < done ? "on" : ""}"></i>`).join("");
+  $("cycleDots").title = `本轮 ${done}/${n} · round ${done}/${n}`;
+}
+function renderTime(){
+  const s = fmt(remaining);
+  if(s !== lastDigits){ lastDigits = s; $("digits").innerHTML = digitsSVG(s); }
+  document.title = running? `${fmt(remaining)} · ${mode==="focus"?"专注中":"休息中"} — 椅子上有猫` : "椅子上有猫 · 番茄打卡钟";
+  const elapsed = sessionStart? (Date.now()-sessionStart)/1000 : 0;
+  $("holdSub").textContent = elapsed<21? "cancel within 21s · 21 秒内无惩罚" : "cancel now · 记一次放弃 🥀";
+}
+function renderMode(){
+  document.body.dataset.mode = mode;
+  document.querySelectorAll(".mode-chip").forEach(c=>c.classList.toggle("active", c.dataset.mode===mode));
+  $("modeHand").textContent = MODE_HAND[mode];
+  $("startBtn").textContent = mode==="focus"? "开始专注" : "开始休息";
+  $("durVal").textContent = settings[mode]+" min";
+  renderCycleDots();
+  renderTime();
+}
+function renderRunState(){
+  document.body.dataset.running = running? "1":"0";
+  document.body.dataset.paused = paused? "1":"0";
+  $("pauseChip").textContent = paused? "▶ 继续" : "⏸ 暂停";
+  $("tapHint").textContent = running? "tap the numbers to pause" : (paused? "paused · tap to resume" : "tap the numbers to start");
+  $("taskHand").textContent = (running||paused)? ($("taskInput").value.trim()? "「"+$("taskInput").value.trim()+"」" : "") : "";
+}
+function setMode(m, autostart=false){
+  mode=m; running=false; paused=false; endAt=null; sessionStart=null;
+  remaining=modeFull(m);
+  renderMode(); renderRunState();
+  if(autostart) start();
+}
+function start(){
+  if(running) { if(paused) resume(); return; }
+  if(remaining<=0) remaining=modeFull(mode);
+  ctx();
+  running=true; paused=false;
+  endAt=Date.now()+remaining*1000;
+  if(mode==="focus" && !sessionStart) sessionStart=Date.now();
+  sfx.start(); renderRunState(); renderTime();
+}
+function pause(){
+  if(!running||paused) return;
+  remaining=Math.max(0,Math.round((endAt-Date.now())/1000));
+  running=false; paused=true; endAt=null;
+  sfx.pause(); renderRunState(); renderTime();
+}
+function resume(){
+  if(!paused) return;
+  paused=false; running=true; endAt=Date.now()+remaining*1000;
+  sfx.start(); renderRunState(); renderTime();
+}
+function toggle(){ running? pause() : (paused? resume() : start()); }
+function cancelSession(){
+  const elapsed = sessionStart? (Date.now()-sessionStart)/1000 : 0;
+  const wasFocus = mode==="focus";
+  running=false; paused=false; endAt=null;
+  if(wasFocus && elapsed>=21){
+    history.unshift({id:"a"+Date.now(), task:($("taskInput").value.trim()||"专注时光")+"（放弃）", ts:Date.now(), min:0, abandon:true});
+    save(); renderStats(); renderChart(); renderLog();
+    toast("已取消，记一次放弃 🥀","🥀");
+  }else{
+    toast(wasFocus? "已取消，21 秒内无惩罚":"已取消休息","↺");
+  }
+  sessionStart=null; sfx.cancel();
+  remaining=modeFull(mode);
+  renderRunState(); renderTime();
+}
+function complete(){
+  running=false; paused=false; endAt=null;
+  if(mode==="focus"){
+    const entry={id:"e"+Date.now()+Math.random().toString(36).slice(2,6),
+      task:$("taskInput").value.trim()||"专注时光", ts:Date.now(), min:settings.focus};
+    history.unshift(entry); cycle++; sessionStart=null; save();
+    sfx.done(); burst();
+    const st=$("stamp"); st.classList.remove("show"); void st.offsetWidth; st.classList.add("show");
+    renderStats(true); renderChart(); renderLog();
+    const next = cycle%settings.every===0? "long":"short";
+    setMode(next);
+    openReward(entry, next);
+  }else{
+    sfx.breakDone();
+    setMode("focus", settings.autoFocus);
+    if(!settings.autoFocus) toast("休息结束，开始新的番茄吧","🍅");
+  }
+}
+setInterval(()=>{
+  if(!running) return;
+  const r=Math.max(0,Math.round((endAt-Date.now())/1000));
+  if(r!==remaining){ remaining=r; renderTime(); }
+  if(r<=0) complete();
+},200);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden && running){
+    const r=Math.max(0,Math.round((endAt-Date.now())/1000));
+    remaining=r; renderTime();
+    if(r<=0) complete();
+  }
+});
+
+/* ============ hold to cancel ============ */
+(function(){
+  const zone=$("holdZone"), fill=$("holdFill");
+  let holding=false, t0=0, raf=null, activeId=null;
+  const DUR=1500;
+  function step(){
+    const p=Math.min(1,(performance.now()-t0)/DUR);
+    fill.style.width=(p*100)+"%";
+    if(p>=1){ stop(); cancelSession(); return; }
+    raf=requestAnimationFrame(step);
+  }
+  function stop(){
+    holding=false; activeId=null; zone.classList.remove("arming");
+    if(raf) cancelAnimationFrame(raf);
+    raf=null; fill.style.width="0%";
+  }
+  function begin(id){
+    if(holding) return;
+    holding=true; activeId=id; t0=performance.now(); zone.classList.add("arming");
+    raf=requestAnimationFrame(step);
+  }
+  zone.addEventListener("pointerdown", e=>{
+    e.preventDefault();
+    try{ zone.setPointerCapture(e.pointerId); }catch(err){}
+    begin(e.pointerId);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>zone.addEventListener(ev, e=>{
+    if(holding && (e.pointerId===activeId || ev==="pointercancel")) stop();
+  }));
+  zone.addEventListener("keydown", e=>{
+    if((e.code==="Space"||e.code==="Enter") && !e.repeat){ e.preventDefault(); begin("kb"); }
+  });
+  zone.addEventListener("keyup", e=>{
+    if((e.code==="Space"||e.code==="Enter") && holding && activeId==="kb") stop();
+  });
+  zone.addEventListener("blur", ()=>{ if(holding && activeId==="kb") stop(); });
+})();
+
+/* ============ stats / chart / log ============ */
+function calcStreak(){
+  const days=new Set(history.filter(e=>!e.abandon).map(e=>dayKey(e.ts)));
+  let s=0; const d=new Date();
+  if(!days.has(dayKey(d.getTime()))) d.setDate(d.getDate()-1);
+  while(days.has(dayKey(d.getTime()))){ s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+function renderStats(pop=false){
+  const today=history.filter(e=>!e.abandon && dayKey(e.ts)===todayKey());
+  $("todayCount").textContent=today.length;
+  $("todayMin").textContent=today.reduce((s,e)=>s+e.min,0);
+  const st=calcStreak();
+  $("streakDays").textContent=st; $("streakNum").textContent=st;
+  $("chipCount").textContent=today.length;
+  if(pop) ["statToday","statMin","statStreak"].forEach(id=>{
+    const el=$(id); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  });
+}
+const BAR_HUES=["#7d9c3f","#e8a13c","#d94f30","#3f63c4","#4f8f45","#b03a22","#8a5a33"];
+function renderChart(){
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=dayKey(d.getTime());
+    const es=history.filter(e=>!e.abandon && dayKey(e.ts)===k);
+    days.push({d, min:es.reduce((s,e)=>s+e.min,0), n:es.length, today:i===0});
+  }
+  const max=Math.max(30,...days.map(x=>x.min));
+  const wk=["日","一","二","三","四","五","六"];
+  $("chart").innerHTML=days.map((x,i)=>{
+    const h=Math.max(5,Math.round(x.min/max*88));
+    const lbl=x.today? "今天":"周"+wk[x.d.getDay()];
+    return `<div class="bar-col ${x.today?"today":""}" title="${x.d.getMonth()+1}/${x.d.getDate()} · ${x.n} 个番茄 · ${x.min} 分钟">
+      <span class="bar-val">${x.min||""}</span>
+      <div class="bar" style="height:${h}px;background:${BAR_HUES[i]}"></div>
+      <span class="day">${lbl}</span></div>`;
+  }).join("");
+  $("weekTotal").textContent="共 "+days.reduce((s,x)=>s+x.n,0)+" 🍅";
+}
+function relDay(ts){
+  const k=dayKey(ts);
+  if(k===todayKey()) return "今天";
+  const y=new Date(); y.setDate(y.getDate()-1);
+  if(k===dayKey(y.getTime())) return "昨天";
+  const d=new Date(ts);
+  return (d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+let logFilter = "all", logSortNew = true;
+function renderLog(){
+  $("logTotal").textContent="累计 "+history.filter(e=>!e.abandon).length+" 次";
+  let rows = history.slice();
+  if(logFilter==="today") rows = rows.filter(e=>dayKey(e.ts)===todayKey());
+  if(logFilter==="abandon") rows = rows.filter(e=>e.abandon);
+  rows.sort((a,b)=> logSortNew? b.ts-a.ts : a.ts-b.ts);
+  if(!rows.length){
+    $("logList").innerHTML = history.length
+      ? `<div class="log-empty"><span class="big">🔍</span>这个筛选下还没有记录</div>`
+      : `<div class="log-empty"><span class="big">🌱</span>还没有打卡记录<br>完成第一个番茄，猫咪会叼来礼物</div>`;
+    return;
+  }
+  $("logList").innerHTML=rows.slice(0,80).map(e=>{
+    const d=new Date(e.ts);
+    const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    return `<div class="log-item ${e.abandon?"abandon":""}">
+      <span class="ico">${e.abandon?"🥀":""}</span>
+      <div class="info"><div class="task">${esc(e.task)}</div><div class="meta">${relDay(e.ts)} ${hm}</div></div>
+      <span class="mins">${e.abandon?"放弃":e.min+" 分钟"}</span>
+      <button class="del" title="删除" data-del="${e.id}">✕</button></div>`;
+  }).join("");
+}
+document.querySelectorAll(".lt-chip[data-filter]").forEach(c=>c.addEventListener("click",()=>{
+  logFilter=c.dataset.filter;
+  document.querySelectorAll(".lt-chip[data-filter]").forEach(x=>x.classList.toggle("active",x===c));
+  sfx.click(); renderLog();
+}));
+$("sortBtn").addEventListener("click",()=>{
+  logSortNew=!logSortNew;
+  $("sortBtn").textContent = logSortNew? "⇅ 最新":"⇅ 最早";
+  sfx.click(); renderLog();
+});
+$("logList").addEventListener("click", e=>{
+  const btn=e.target.closest("[data-del]"); if(!btn) return;
+  const id=btn.dataset.del;
+  const idx=history.findIndex(x=>x.id===id); if(idx<0) return;
+  const [rm]=history.splice(idx,1);
+  sfx.click(); save(); renderStats(); renderChart(); renderLog();
+  toast(`已删除「${esc(rm.task)}`,"🗑",()=>{
+    history.splice(Math.min(idx,history.length),0,rm);
+    history.sort((a,b)=>b.ts-a.ts);
+    save(); renderStats(); renderChart(); renderLog();
+    toast("已恢复记录","↩️");
+  });
+});
+
+/* ============ settings ============ */
+function paintRange(el){ el.style.setProperty("--fill", ((el.value-el.min)/(el.max-el.min)*100)+"%"); }
+function syncSettings(){
+  $("setFocus").value=settings.focus; $("outFocus").textContent=settings.focus+" 分钟";
+  $("setShort").value=settings.short; $("outShort").textContent=settings.short+" 分钟";
+  $("setLong").value=settings.long; $("outLong").textContent=settings.long+" 分钟";
+  $("everyVal").textContent=settings.every;
+  $("autoFocus").checked=settings.autoFocus; $("autoBreak").checked=settings.autoBreak;
+  $("ambVol").value=settings.ambVol;
+  ["setFocus","setShort","setLong","ambVol"].forEach(id=>paintRange($(id)));
+  $("durVal").textContent=settings[mode]+" min";
+  renderCycleDots();
+}
+function durChange(key, el, out){
+  const old=modeFull(key);
+  settings[key]=+el.value; out.textContent=el.value+" 分钟"; paintRange(el);
+  if(mode===key && !running && !paused && remaining===old){ remaining=modeFull(key); renderTime(); }
+  if(!running && !paused) $("durVal").textContent=settings[mode]+" min";
+  save();
+}
+$("setFocus").addEventListener("input",e=>durChange("focus",e.target,$("outFocus")));
+$("setShort").addEventListener("input",e=>durChange("short",e.target,$("outShort")));
+$("setLong").addEventListener("input",e=>durChange("long",e.target,$("outLong")));
+function stepDur(dir){
+  const key=mode, step= key==="short"?1:5;
+  const min= key==="short"?1:5, max= key==="short"?15:(key==="long"?30:60);
+  settings[key]=Math.min(max,Math.max(min,settings[key]+dir*step));
+  if(!running && !paused) remaining=modeFull(key);
+  syncSettings(); renderTime(); sfx.click(); save();
+}
+$("durMinus").addEventListener("click",()=>stepDur(-1));
+$("durPlus").addEventListener("click",()=>stepDur(1));
+$("everyMinus").addEventListener("click",()=>{ settings.every=Math.max(2,settings.every-1); $("everyVal").textContent=settings.every; renderCycleDots(); sfx.click(); save(); });
+$("everyPlus").addEventListener("click",()=>{ settings.every=Math.min(6,settings.every+1); $("everyVal").textContent=settings.every; renderCycleDots(); sfx.click(); save(); });
+$("autoFocus").addEventListener("change",e=>{ settings.autoFocus=e.target.checked; sfx.click(); save(); });
+$("autoBreak").addEventListener("change",e=>{ settings.autoBreak=e.target.checked; sfx.click(); save(); });
+$("resetSettings").addEventListener("click",()=>{
+  const keep={amb:settings.amb, sound:settings.sound, yarn:settings.yarn, owned:settings.owned, equipped:settings.equipped, gifts:settings.gifts};
+  settings={...DEFAULTS, ...keep};
+  syncSettings();
+  if(!running && !paused){ remaining=modeFull(mode); renderTime(); }
+  save(); sfx.click(); toast("已恢复默认节奏","⚙️");
+});
+
+/* ============ journal open/close ============ */
+function openJournal(o){
+  $("journal").classList.toggle("open",o);
+  $("scrim").classList.toggle("show",o);
+}
+$("journalBtn").addEventListener("click",()=>{ openJournal(true); sfx.click(); });
+$("journalClose").addEventListener("click",()=>{ openJournal(false); sfx.click(); });
+$("scrim").addEventListener("click",()=>openJournal(false));
+
+/* ============ wiring ============ */
+$("startBtn").addEventListener("click",start);
+$("pauseChip").addEventListener("click",toggle);
+$("digits").addEventListener("click",toggle);
+document.querySelectorAll(".mode-chip").forEach(c=>c.addEventListener("click",()=>{
+  if(c.dataset.mode===mode) return;
+  sfx.click(); setMode(c.dataset.mode);
+}));
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA") return;
+  if(e.target.id==="holdZone") return;
+  if(e.code==="Space"){ e.preventDefault(); toggle(); }
+  else if(e.key==="Escape"){ openJournal(false); $("ambientPanel").classList.remove("open"); }
+});
+$("taskInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.target.blur(); start(); } });
+
+/* ============ gifts & reward ============ */
+const GIFTS = [
+  {id:"coral", nm:"珊瑚", en:"Coral", flavor:"来自深海的小纪念品。", enFlavor:"A souvenir from the deep sea.",
+   quote:"你安静坐着的样子，和我晒太阳时一模一样。",
+   art:`<path d="M60 88 C58 70 50 62 40 56 C34 52 32 44 36 40 C42 36 48 40 50 46 C52 38 48 30 52 24 C58 18 66 22 66 30 C66 36 62 40 62 46 C68 40 76 38 80 44 C84 50 78 58 70 60 C64 62 62 70 62 88 Z" fill="#e86a5a" stroke="#2f2a24" stroke-width="3"/>`},
+  {id:"feather", nm:"羽毛", en:"Feather", flavor:"一根追着风跑的羽毛。", enFlavor:"A feather that chased the wind.",
+   quote:"我追了它三条街，最后决定送给你。",
+   art:`<path d="M40 86 C40 60 50 34 74 24 C80 44 72 68 48 80 Z" fill="#7d95dd" stroke="#2f2a24" stroke-width="3"/><path d="M42 84 C52 62 62 44 72 28" stroke="#2f2a24" stroke-width="2.5" fill="none"/><path d="M36 92 L44 80" stroke="#2f2a24" stroke-width="3" stroke-linecap="round"/>`},
+  {id:"leaf", nm:"银杏叶", en:"Ginkgo", flavor:"秋天寄来的信。", enFlavor:"A letter from autumn.",
+   quote:"秋天寄存在我这里的信，现在转交给你。",
+   art:`<path d="M60 62 C40 60 28 46 30 30 C44 26 54 32 60 40 C66 32 76 26 90 30 C92 46 80 60 60 62 Z" fill="#e8c53c" stroke="#2f2a24" stroke-width="3"/><path d="M60 62 L60 90" stroke="#8a5a33" stroke-width="3.5" stroke-linecap="round"/>`},
+  {id:"button", nm:"纽扣", en:"Button", flavor:"沙发缝里的宝藏。", enFlavor:"Treasure from the sofa crack.",
+   quote:"从沙发缝里挖出来的宝藏，归你了。",
+   art:`<circle cx="60" cy="58" r="26" fill="#7d9c3f" stroke="#2f2a24" stroke-width="3"/><circle cx="60" cy="58" r="18" fill="none" stroke="#2f2a24" stroke-width="2"/><circle cx="54" cy="52" r="3" fill="#2f2a24"/><circle cx="66" cy="52" r="3" fill="#2f2a24"/><circle cx="54" cy="64" r="3" fill="#2f2a24"/><circle cx="66" cy="64" r="3" fill="#2f2a24"/>`},
+  {id:"fishbone", nm:"鱼骨", en:"Fishbone", flavor:"今日份鱼的纪念碑。", enFlavor:"Monument to today's fish.",
+   quote:"别担心，鱼是我吃掉的，骨头留给你纪念。",
+   art:`<path d="M28 58 L84 58" stroke="#f2ecd9" stroke-width="4" stroke-linecap="round"/><path d="M38 58 L32 44 M38 58 L32 72 M50 58 L44 42 M50 58 L44 74 M62 58 L56 42 M62 58 L56 74 M74 58 L68 46 M74 58 L68 70" stroke="#f2ecd9" stroke-width="3" stroke-linecap="round"/><path d="M84 58 L96 46 L96 70 Z" fill="#f2ecd9" stroke="#2f2a24" stroke-width="2.5"/><circle cx="26" cy="58" r="7" fill="#f2ecd9" stroke="#2f2a24" stroke-width="2.5"/>`},
+  {id:"acorn", nm:"橡果", en:"Acorn", flavor:"存了一冬天的零食。", enFlavor:"A snack saved all winter.",
+   quote:"埋了一冬天没舍得吃，你比我更需要它。",
+   art:`<path d="M42 50 C42 74 52 86 60 88 C68 86 78 74 78 50 Z" fill="#b0762a" stroke="#2f2a24" stroke-width="3"/><path d="M36 50 C36 36 48 28 60 28 C72 28 84 36 84 50 C72 44 48 44 36 50 Z" fill="#8a5a33" stroke="#2f2a24" stroke-width="3"/><path d="M60 28 L60 20" stroke="#2f2a24" stroke-width="3.5" stroke-linecap="round"/>`},
+  {id:"star", nm:"海星", en:"Starfish", flavor:"窗台上捡到的星星。", enFlavor:"A star found on the windowsill.",
+   quote:"昨晚它掉进窗台，我替你先收着了。",
+   art:`<path d="M60 26 L68 48 L92 50 L74 64 L80 88 L60 74 L40 88 L46 64 L28 50 L52 48 Z" fill="#e8a13c" stroke="#2f2a24" stroke-width="3"/><circle cx="54" cy="56" r="2.4" fill="#2f2a24"/><circle cx="66" cy="56" r="2.4" fill="#2f2a24"/><path d="M56 64 q4 4 8 0" stroke="#2f2a24" stroke-width="2.4" fill="none" stroke-linecap="round"/>`},
+  {id:"ribbon", nm:"缎带", en:"Ribbon", flavor:"颁给专注者的缎带。", enFlavor:"A ribbon for the focused.",
+   quote:"系上它，你就是本房间最专注的猫。",
+   art:`<path d="M60 54 C44 38 26 40 26 54 C26 68 44 70 60 54 Z" fill="#d94f30" stroke="#2f2a24" stroke-width="3"/><path d="M60 54 C76 38 94 40 94 54 C94 68 76 70 60 54 Z" fill="#d94f30" stroke="#2f2a24" stroke-width="3"/><circle cx="60" cy="54" r="7" fill="#e8c53c" stroke="#2f2a24" stroke-width="3"/><path d="M54 60 L46 84 L56 78 L60 86 Z M66 60 L74 84 L64 78 L60 86 Z" fill="#b03a22" stroke="#2f2a24" stroke-width="2.5"/>`},
+];
+function giftSVG(g, big){
+  const dashes = big ? Array.from({length:16},(_,i)=>{
+    const a=i*22.5*Math.PI/180, r1=52, r2=62;
+    return `<line x1="${(60+Math.cos(a)*r1).toFixed(1)}" y1="${(58+Math.sin(a)*r1).toFixed(1)}" x2="${(60+Math.cos(a)*r2).toFixed(1)}" y2="${(58+Math.sin(a)*r2).toFixed(1)}" stroke="#e8c53c" stroke-width="3" stroke-linecap="round"/>`;
+  }).join("") : "";
+  return `<svg viewBox="0 0 124 124">${dashes}<g filter="url(#wobS)">${g.art}</g></svg>`;
+}
+let rewardTimer=null, rewardNext="short", rewardEntry=null;
+function openReward(entry, next){
+  rewardEntry=entry; rewardNext=next;
+  const g = GIFTS[Math.floor(Math.random()*GIFTS.length)];
+  const dup = (settings.gifts[g.id]||0) > 0;
+  const gain = 2 + (dup?1:0);
+  settings.gifts[g.id]=(settings.gifts[g.id]||0)+1;
+  settings.yarn += gain;
+  save(); renderYarn(); renderShelf();
+  $("rHead").textContent = `You focused for ${entry.min} minutes`;
+  $("rHeadZh").textContent = `本次专注 ${entry.min} 分钟 · 猫咪留下了礼物`;
+  $("rArt").innerHTML = giftSVG(g, true);
+  $("rName").textContent = `${g.en} · ${g.nm}`;
+  $("rFlavor").textContent = `${g.enFlavor} ${g.flavor}`;
+  $("rQuote").textContent = g.quote;
+  const cat = SHOP.cats.find(c=>c.id===settings.equipped.cat);
+  $("rCat").textContent = `— ${cat? cat.nm.split("·")[1] : "雪球"}`;
+  $("rYarn").textContent = `+${gain} 🧶 毛线球${dup? "（重复礼物折现 +1）":""} · 图鉴 ${Object.keys(settings.gifts).length}/${GIFTS.length}`;
+  $("rGo").textContent = next==="long"? "Take a Long Break · 去长休息" : "Take a Break · 去休息";
+  $("reward").classList.add("show"); $("rewardScrim").classList.add("show");
+  clearInterval(rewardTimer);
+  if(settings.autoBreak){
+    let left=5;
+    const base=$("rGo").textContent;
+    $("rGo").textContent = base+`（${left}）`;
+    rewardTimer=setInterval(()=>{
+      left--;
+      if(left<=0){ clearInterval(rewardTimer); closeReward(); start(); }
+      else $("rGo").textContent = base+`（${left}）`;
+    },1000);
+  }
+}
+function closeReward(){
+  clearInterval(rewardTimer); rewardTimer=null;
+  $("reward").classList.remove("show");
+  if(!$("shop").classList.contains("open")) $("rewardScrim").classList.remove("show");
+}
+$("rGo").addEventListener("click", ()=>{ closeReward(); start(); });
+$("rHome").addEventListener("click", ()=>{ closeReward(); sfx.click(); });
+$("rShare").addEventListener("click", async ()=>{
+  const txt=`🍅 我在「椅子上有猫」完成了 ${rewardEntry?rewardEntry.min:25} 分钟专注「${rewardEntry?rewardEntry.task:"专注时光"}」，猫咪送了我一份礼物，已连续打卡 ${calcStreak()} 天！`;
+  try{ await navigator.clipboard.writeText(txt); toast("分享文案已复制，去粘贴给朋友吧","📋"); }
+  catch(e){ toast(txt,"📋",null,6000); }
+});
+$("rewardScrim").addEventListener("click", ()=>{
+  if($("reward").classList.contains("show")) closeReward();
+  if($("shop").classList.contains("open")) openShop(false);
+});
+
+/* ============ shop & theme ============ */
+const SHOP = {
+  cats:[
+    {id:"white", nm:"白猫 · 雪球", en:"Snowball", price:0, fur:"#fbf9f2"},
+    {id:"black", nm:"黑猫 · 墨墨", en:"Inky", price:30, fur:"#3a332c"},
+    {id:"stray", nm:"狸花 · 花花", en:"Patch", price:45, fur:"#b9a58c", patches:true},
+    {id:"orange", nm:"橘猫 · 橘子", en:"Mikan", price:60, fur:"#e8a13c"},
+  ],
+  furn:[
+    {id:"green", nm:"绿沙发", en:"Green Sofa", price:0, pat:"url(#cord)", seat:"#8bab4c", base:"#6f8c36", lines:"#6a8833"},
+    {id:"red", nm:"红沙发", en:"Red Sofa", price:35, pat:"url(#cordRed)", seat:"#d97b6c", base:"#b03a22", lines:"#b03a22"},
+    {id:"deck", nm:"蓝躺椅", en:"Deck Chair", price:40, pat:"url(#weaveBlue)", seat:"#7d95dd", base:"#3f63c4", lines:"#3f63c4"},
+    {id:"wood", nm:"木长椅", en:"Wood Bench", price:50, pat:"url(#plankWood)", seat:"#c08557", base:"#8a5a33", lines:"#8a5a33"},
+  ],
+  bg:[
+    {id:"sage", nm:"鼠尾草", en:"Sage", price:0, wall:"#e4e7cf", wallBreak:"#dfe8d2", floor:"url(#floorBrush)", edge:"#2e7d3e"},
+    {id:"cream", nm:"奶油黄", en:"Butter", price:15, wall:"#f2e3b3", wallBreak:"#efe6c4", floor:"url(#floorCream)", edge:"#c9a24a"},
+    {id:"dusk", nm:"暮粉", en:"Dusk", price:25, wall:"#e8d3c4", wallBreak:"#e3d8ca", floor:"url(#floorDusk)", edge:"#b98a6e"},
+    {id:"night", nm:"夜蓝", en:"Night", price:40, wall:"#2f3a55", wallBreak:"#354060", floor:"url(#floorNight)", edge:"#232c42"},
+  ],
+};
+function applyTheme(){
+  const cat = SHOP.cats.find(c=>c.id===settings.equipped.cat) || SHOP.cats[0];
+  $("catFur").setAttribute("fill", cat.fur);
+  $("catHead").setAttribute("fill", cat.fur);
+  $("catEars").setAttribute("fill", cat.fur);
+  $("catTailInner").setAttribute("stroke", cat.fur);
+  const rgb = parseInt(cat.fur.slice(1),16);
+  const lum = (0.2126*(rgb>>16&255)+0.7152*(rgb>>8&255)+0.0722*(rgb&255))/255;
+  document.body.style.setProperty("--cat-line", lum<0.32? "#ece5d3":"#2f2a24");
+  $("catPatches").setAttribute("opacity", cat.patches? "1":"0");
+  const fu = SHOP.furn.find(f=>f.id===settings.equipped.furn) || SHOP.furn[0];
+  ["chArmL","chArmR","chBack"].forEach(id=>$(id).setAttribute("fill", fu.pat));
+  $("chSeat").setAttribute("fill", fu.seat);
+  $("chBase").setAttribute("fill", fu.base);
+  $("chSeatLines").setAttribute("stroke", fu.lines);
+  const bg = SHOP.bg.find(b=>b.id===settings.equipped.bg) || SHOP.bg[0];
+  document.body.style.setProperty("--wall", bg.wall);
+  document.body.style.setProperty("--wall-break", bg.wallBreak);
+  $("floorRect").setAttribute("fill", bg.floor);
+  $("floorEdge").setAttribute("stroke", bg.edge || "#2e7d3e");
+  document.body.dataset.bg = bg.id;
+}
+function renderYarn(){ $("yarnNum").textContent=settings.yarn; $("yarnShop").textContent=settings.yarn; }
+function catPrev(c){
+  return `<svg viewBox="0 0 100 100"><g filter="url(#wobS)"><path d="M28 78 C24 52 38 36 50 34 C54 24 62 20 68 24 C76 28 78 40 72 46 C82 54 84 68 78 78 Z" fill="${c.fur}" stroke="#2f2a24" stroke-width="3"/><path d="M46 34 l-4 -12 l12 5 Z M64 24 l2 -12 l10 8 Z" fill="${c.fur}" stroke="#2f2a24" stroke-width="2.5"/>${c.patches?`<path d="M36 52 q12 -8 20 2 q-6 12 -18 8 Z" fill="#6b4f3a"/>`:""}<path d="M50 52 q5 4 10 0 M62 50 q5 4 10 0" stroke="${c.id==="black"?"#f2ecd9":"#2f2a24"}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
+}
+function furnPrev(f){
+  return `<svg viewBox="0 0 100 100"><g filter="url(#wobS)"><path d="M22 40 q-8 4 -8 14 l0 26 q0 8 8 8 l8 0 l0 -48 Z" fill="${f.pat}" stroke="#2f2a24" stroke-width="3"/><path d="M78 40 q8 4 8 14 l0 26 q0 8 -8 8 l-8 0 l0 -48 Z" fill="${f.pat}" stroke="#2f2a24" stroke-width="3"/><path d="M30 36 q20 -6 40 0 l0 30 l-40 0 Z" fill="${f.pat}" stroke="#2f2a24" stroke-width="3"/><path d="M26 66 q24 -6 48 0 l4 16 q-28 6 -56 0 Z" fill="${f.seat}" stroke="#2f2a24" stroke-width="3"/><path d="M24 82 l52 0 l2 10 q-28 4 -56 0 Z" fill="${f.base}" stroke="#2f2a24" stroke-width="3"/></g></svg>`;
+}
+function bgPrev(b){
+  return `<svg viewBox="0 0 100 100"><g filter="url(#wobS)"><rect x="10" y="12" width="80" height="52" fill="${b.wall}" stroke="#2f2a24" stroke-width="3"/><rect x="10" y="64" width="80" height="24" fill="${b.floor.startsWith("url")? {"url(#floorBrush)":"#3d9b50","url(#floorCream)":"#a8a13c","url(#floorDusk)":"#b0764a","url(#floorNight)":"#2e3f66"}[b.floor] : b.floor}" stroke="#2f2a24" stroke-width="3"/><circle cx="70" cy="34" r="8" fill="#f2b544" stroke="#2f2a24" stroke-width="2.5"/></g></svg>`;
+}
+let shopTab="cats";
+function renderShop(){
+  const items = SHOP[shopTab];
+  $("shopBody").innerHTML = items.map(it=>{
+    const owned = settings.owned[shopTab].includes(it.id);
+    const eq = settings.equipped[shopTab=== "cats"?"cat":shopTab=== "furn"?"furn":"bg"]===it.id;
+    const prev = shopTab==="cats"? catPrev(it) : shopTab==="furn"? furnPrev(it) : bgPrev(it);
+    const st = eq? `<span class="st eq">Equipped 已装备</span>` : owned? `<span class="st owned">Owned 已拥有</span>` : `<span class="st">🧶 ${it.price}</span>`;
+    const btn = eq? `<button class="buy eq" disabled>✓ 使用中</button>`
+      : owned? `<button class="buy" data-equip="${it.id}">装备</button>`
+      : `<button class="buy" data-buy="${it.id}">🧶 ${it.price} 购买</button>`;
+    return `<div class="shop-item ${eq?"equipped":""}" data-item="${it.id}">
+      <div class="prev">${prev}</div><div class="nm">${it.nm}</div><div class="en">${it.en}</div>${st}${btn}</div>`;
+  }).join("");
+}
+function openShop(o){
+  $("shop").classList.toggle("open", o);
+  if(o){ $("rewardScrim").classList.add("show"); renderShop(); renderYarn(); }
+  else if(!$("reward").classList.contains("show")) $("rewardScrim").classList.remove("show");
+}
+$("shopBtn").addEventListener("click", ()=>{ openShop(true); sfx.click(); });
+$("shopClose").addEventListener("click", ()=>{ openShop(false); sfx.click(); });
+document.querySelectorAll(".shop-tab").forEach(t=>t.addEventListener("click", ()=>{
+  shopTab=t.dataset.cat;
+  document.querySelectorAll(".shop-tab").forEach(x=>x.classList.toggle("active",x===t));
+  sfx.click(); renderShop();
+}));
+$("shopBody").addEventListener("click", e=>{
+  const buy=e.target.closest("[data-buy]"), eq=e.target.closest("[data-equip]");
+  const key = shopTab==="cats"?"cat":shopTab==="furn"?"furn":"bg";
+  if(buy){
+    const it=SHOP[shopTab].find(x=>x.id===buy.dataset.buy);
+    const card=buy.closest(".shop-item");
+    if(settings.yarn < it.price){
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      sfx.cancel(); toast(`毛线球不够（还差 ${it.price-settings.yarn} 🧶），再完成几个番茄吧`,"🧶");
+      return;
+    }
+    settings.yarn-=it.price;
+    settings.owned[shopTab].push(it.id);
+    settings.equipped[key]=it.id;
+    save(); applyTheme(); renderYarn(); renderShop(); sfx.done();
+    toast(`买下并装备了「${it.nm}」，房间焕然一新`,"🛍");
+  }else if(eq){
+    settings.equipped[key]=eq.dataset.equip;
+    save(); applyTheme(); renderShop(); sfx.click();
+    const it=SHOP[shopTab].find(x=>x.id===eq.dataset.equip);
+    toast(`已装备「${it.nm}」`,"✨");
+  }
+});
+function renderShelf(){
+  $("giftTotal").textContent = Object.keys(settings.gifts).length+"/"+GIFTS.length;
+  $("shelf").innerHTML = GIFTS.map(g=>{
+    const n=settings.gifts[g.id]||0;
+    return n? `<div class="shelf-slot owned" title="${g.nm} · ${g.flavor}">${giftSVG(g,false)}<span class="cnt">×${n}</span></div>`
+            : `<div class="shelf-slot" title="还未收到的礼物"><span class="q">?</span></div>`;
+  }).join("");
+}
+
+/* ============ init ============ */
+if(!load()) seed();
+const now=new Date();
+$("jDate").textContent=`${now.getFullYear()} / ${now.getMonth()+1} / ${now.getDate()} · 周${["日","一","二","三","四","五","六"][now.getDay()]}`;
+remaining=modeFull(mode);
+renderAmbRows(); syncSettings(); renderMute(); renderMode(); renderRunState();
+renderStats(); renderChart(); renderLog();
+applyTheme(); renderYarn(); renderShelf(); renderShop();
+/* restore ambience only after first gesture (autoplay policy) */
+let ambRestored=false;
+document.addEventListener("pointerdown", function once(){
+  if(ambRestored) return; ambRestored=true;
+  ctx();
+  AMBS.forEach(a=>{ if(settings.amb[a.id]) setAmb(a.id,true); });
+  document.removeEventListener("pointerdown", once);
+}, {once:false});
+</script>
+</body>
+</html>
